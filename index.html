@@ -10,7 +10,7 @@
         * { box-sizing: border-box; }
         body { font-family: 'Tajawal', sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; color: #334155; }
         
-        .container { background: #ffffff; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); width: 100%; max-width: 700px; }
+        .container { background: #ffffff; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); width: 100%; max-width: 750px; }
         
         h2 { margin-top: 0; margin-bottom: 10px; color: #1e293b; font-size: 24px; text-align: center; }
         .subtitle { color: #64748b; font-size: 15px; text-align: center; margin-bottom: 25px; }
@@ -40,17 +40,25 @@
         .results-table tr:last-child td { border-bottom: none; }
         .results-table tr:hover { background-color: #f8fafc; }
         
+        .action-btn { width: auto; padding: 6px 10px; font-size: 14px; margin: 0 2px; border-radius: 4px; }
+        
         .hidden { display: none !important; }
         .msg { padding: 10px; border-radius: 6px; text-align: center; margin-top: 10px; font-weight: bold; font-size: 14px; }
         .error-msg { color: #ef4444; background: #fef2f2; }
         .success-msg { color: #10b981; background: #ecfdf5; }
+
+        /* نافذة التعديل المنبثقة (Modal) */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 25px; border-radius: 12px; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .modal-content h3 { margin-top: 0; color: #1e293b; text-align: center; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 15px; }
     </style>
 </head>
 <body>
 
     <div class="container">
         
-        <!-- ================= 1. واجهة البحث العامة (للمعاونين والزوار) ================= -->
+        <!-- 1. واجهة البحث العامة -->
         <div id="public-view">
             <div class="header-actions">
                 <h2>أرشيف السجلات</h2>
@@ -67,14 +75,12 @@
                             <th>رقم القبول</th>
                         </tr>
                     </thead>
-                    <tbody id="public-results-body">
-                        <!-- النتائج تظهر هنا -->
-                    </tbody>
+                    <tbody id="public-results-body"></tbody>
                 </table>
             </div>
         </div>
 
-        <!-- ================= 2. واجهة تسجيل الدخول ================= -->
+        <!-- 2. واجهة تسجيل الدخول -->
         <div id="login-view" class="hidden">
             <h2>تسجيل دخول المدير</h2>
             <p class="subtitle">هذه الصفحة مخصصة لمدير النظام فقط</p>
@@ -91,14 +97,13 @@
             </div>
         </div>
 
-        <!-- ================= 3. لوحة تحكم المدير (بحث + إضافة) ================= -->
+        <!-- 3. لوحة تحكم المدير -->
         <div id="admin-view" class="hidden">
             <div class="header-actions">
                 <h2>لوحة تحكم المدير</h2>
                 <button id="logout-btn" class="btn-danger btn-small">تسجيل خروج</button>
             </div>
             
-            <!-- نموذج الإضافة -->
             <div class="card">
                 <h3>إضافة سجل جديد</h3>
                 <input type="text" id="add-name" placeholder="الاسم الثلاثي">
@@ -110,9 +115,8 @@
                 <p id="add-message" class="msg hidden"></p>
             </div>
 
-            <!-- البحث للمدير -->
             <div class="card">
-                <h3>البحث في السجلات</h3>
+                <h3>البحث في السجلات (للتعديل أو الحذف)</h3>
                 <input type="text" id="admin-search-input" placeholder="ابحث هنا...">
                 <table class="results-table" id="admin-results-table">
                     <thead>
@@ -120,21 +124,37 @@
                             <th>الاسم الثلاثي</th>
                             <th>رقم القيد</th>
                             <th>رقم القبول</th>
+                            <th style="width: 100px;">إجراءات</th>
                         </tr>
                     </thead>
-                    <tbody id="admin-results-body">
-                        <!-- النتائج تظهر هنا -->
-                    </tbody>
+                    <tbody id="admin-results-body"></tbody>
                 </table>
             </div>
         </div>
 
     </div>
 
+    <!-- نافذة التعديل (Modal) -->
+    <div id="edit-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3>تعديل بيانات الطالب</h3>
+            <input type="hidden" id="edit-id">
+            <input type="text" id="edit-name" placeholder="الاسم الثلاثي">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <input type="text" id="edit-reg" placeholder="رقم القيد" style="flex: 1;">
+                <input type="text" id="edit-record" placeholder="رقم القبول" style="flex: 1;">
+            </div>
+            <div class="modal-buttons">
+                <button id="save-edit-btn" style="background-color: #3b82f6;">حفظ التعديلات</button>
+                <button id="cancel-edit-btn" style="background-color: #64748b;">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD3R-C4t4k1sSWQUYENqlfCkBGRtTXl48g",
@@ -170,6 +190,7 @@
                 .toLowerCase();
         }
 
+        // التنقل
         document.getElementById('show-login-btn').onclick = () => {
             publicView.classList.add('hidden');
             loginView.classList.remove('hidden');
@@ -180,6 +201,7 @@
             publicView.classList.remove('hidden');
         };
 
+        // حالة تسجيل الدخول
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 publicView.classList.add('hidden');
@@ -193,6 +215,7 @@
             }
         });
 
+        // تسجيل الدخول والخروج
         document.getElementById('login-btn').onclick = () => {
             const email = document.getElementById('email').value;
             const pass = document.getElementById('password').value;
@@ -208,26 +231,26 @@
 
         document.getElementById('logout-btn').onclick = () => signOut(auth);
 
+        // جلب البيانات (مع الـ ID الخاص بكل وثيقة عشان نعدلها أو نحذفها)
         async function loadData() {
             const querySnapshot = await getDocs(collection(db, "students"));
             allStudents = [];
             querySnapshot.forEach((doc) => {
-                allStudents.push(doc.data());
+                allStudents.push({ id: doc.id, ...doc.data() });
             });
-            renderTable(allStudents, 'public-results-body');
-            renderTable(allStudents, 'admin-results-body');
+            renderTable(allStudents, 'public-results-body', false);
+            renderTable(allStudents, 'admin-results-body', true);
         }
 
+        // البحث
         document.getElementById('public-search-input').addEventListener('input', (e) => {
             const term = normalizeArabic(e.target.value);
-            const filtered = filterData(term);
-            renderTable(filtered, 'public-results-body');
+            renderTable(filterData(term), 'public-results-body', false);
         });
 
         document.getElementById('admin-search-input').addEventListener('input', (e) => {
             const term = normalizeArabic(e.target.value);
-            const filtered = filterData(term);
-            renderTable(filtered, 'admin-results-body');
+            renderTable(filterData(term), 'admin-results-body', true);
         });
 
         function filterData(searchTerm) {
@@ -240,26 +263,50 @@
             });
         }
 
-        function renderTable(data, tbodyId) {
+        // عرض الجدول
+        function renderTable(data, tbodyId, isAdmin) {
             const tbody = document.getElementById(tbodyId);
             tbody.innerHTML = '';
             
             if (data.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: #94a3b8;">لا توجد نتائج مطابقة</td></tr>';
+                tbody.innerHTML = `<tr><td colspan="${isAdmin ? 4 : 3}" style="text-align:center; color: #94a3b8;">لا توجد نتائج مطابقة</td></tr>`;
                 return;
             }
 
             data.forEach(student => {
                 const tr = document.createElement('tr');
-                tr.innerHTML = `
+                let html = `
                     <td>${student.name}</td>
                     <td>${student.regNumber}</td>
                     <td>${student.recordNumber}</td>
                 `;
+                
+                // إضافة أزرار التعديل والحذف للمدير فقط
+                if (isAdmin) {
+                    html += `
+                        <td>
+                            <button class="btn-secondary action-btn edit-trigger" data-id="${student.id}" data-name="${student.name}" data-reg="${student.regNumber}" data-record="${student.recordNumber}">✏️</button>
+                            <button class="btn-danger action-btn delete-trigger" data-id="${student.id}">🗑️</button>
+                        </td>
+                    `;
+                }
+                
+                tr.innerHTML = html;
                 tbody.appendChild(tr);
             });
+
+            // ربط أزرار التعديل والحذف
+            if (isAdmin) {
+                document.querySelectorAll('.edit-trigger').forEach(btn => {
+                    btn.onclick = (e) => openEditModal(e.target.dataset);
+                });
+                document.querySelectorAll('.delete-trigger').forEach(btn => {
+                    btn.onclick = (e) => deleteStudent(e.target.dataset.id);
+                });
+            }
         }
 
+        // إضافة سجل
         document.getElementById('add-btn').onclick = async () => {
             const name = document.getElementById('add-name').value.trim();
             const reg = document.getElementById('add-reg').value.trim();
@@ -295,6 +342,57 @@
                 msg.classList.remove('hidden');
             }
         };
+
+        // --- دوال التعديل والحذف ---
+        const editModal = document.getElementById('edit-modal');
+
+        function openEditModal(data) {
+            document.getElementById('edit-id').value = data.id;
+            document.getElementById('edit-name').value = data.name;
+            document.getElementById('edit-reg').value = data.reg;
+            document.getElementById('edit-record').value = data.record;
+            editModal.classList.remove('hidden');
+        }
+
+        document.getElementById('cancel-edit-btn').onclick = () => {
+            editModal.classList.add('hidden');
+        };
+
+        document.getElementById('save-edit-btn').onclick = async () => {
+            const id = document.getElementById('edit-id').value;
+            const name = document.getElementById('edit-name').value.trim();
+            const reg = document.getElementById('edit-reg').value.trim();
+            const record = document.getElementById('edit-record').value.trim();
+
+            if(!name || !reg || !record) {
+                alert('الرجاء تعبئة جميع الحقول');
+                return;
+            }
+
+            try {
+                const studentRef = doc(db, "students", id);
+                await updateDoc(studentRef, {
+                    name: name,
+                    regNumber: reg,
+                    recordNumber: record
+                });
+                editModal.classList.add('hidden');
+                loadData(); // تحديث الجدول
+            } catch (e) {
+                alert('حدث خطأ أثناء التعديل');
+            }
+        };
+
+        async function deleteStudent(id) {
+            if (confirm('هل أنت متأكد من حذف هذا السجل نهائياً؟')) {
+                try {
+                    await deleteDoc(doc(db, "students", id));
+                    loadData(); // تحديث الجدول
+                } catch (e) {
+                    alert('حدث خطأ أثناء الحذف');
+                }
+            }
+        }
 
     </script>
 </body>
