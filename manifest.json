@@ -1,0 +1,15 @@
+{
+  "name": "أرشيف السجلات",
+  "short_name": "الأرشيف",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f7f6",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3135/3135810.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
