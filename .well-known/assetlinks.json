@@ -1,8 +1,0 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "io.github.h98m10cr7_beep.twa",
-    "sha256_cert_fingerprints": ["1D:5A:C7:19:7D:63:18:C4:A2:28:E9:3A:95:5B:8D:E3:BA:E4:65:15:68:E0:AB:E9:1A:02:12:8E:98:CA:C9:AF"]
-  }
-}]
