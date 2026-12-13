@@ -150,14 +150,12 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // Views
         const publicView = document.getElementById('public-view');
         const loginView = document.getElementById('login-view');
         const adminView = document.getElementById('admin-view');
         
         let allStudents = []; 
 
-        // دالة التطبيع
         function normalizeArabic(text) {
             if (!text) return "";
             return text.toString()
@@ -172,7 +170,6 @@
                 .toLowerCase();
         }
 
-        // التنقل
         document.getElementById('show-login-btn').onclick = () => {
             publicView.classList.add('hidden');
             loginView.classList.remove('hidden');
@@ -183,7 +180,6 @@
             publicView.classList.remove('hidden');
         };
 
-        // حالة تسجيل الدخول
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 publicView.classList.add('hidden');
@@ -197,7 +193,6 @@
             }
         });
 
-        // تسجيل الدخول والخروج
         document.getElementById('login-btn').onclick = () => {
             const email = document.getElementById('email').value;
             const pass = document.getElementById('password').value;
@@ -213,33 +208,28 @@
 
         document.getElementById('logout-btn').onclick = () => signOut(auth);
 
-        // جلب البيانات
         async function loadData() {
             const querySnapshot = await getDocs(collection(db, "students"));
             allStudents = [];
             querySnapshot.forEach((doc) => {
                 allStudents.push(doc.data());
             });
-            // عرض كل البيانات ابتدائياً
             renderTable(allStudents, 'public-results-body');
             renderTable(allStudents, 'admin-results-body');
         }
 
-        // البحث للعامة
         document.getElementById('public-search-input').addEventListener('input', (e) => {
             const term = normalizeArabic(e.target.value);
             const filtered = filterData(term);
             renderTable(filtered, 'public-results-body');
         });
 
-        // البحث للمدير
         document.getElementById('admin-search-input').addEventListener('input', (e) => {
             const term = normalizeArabic(e.target.value);
             const filtered = filterData(term);
             renderTable(filtered, 'admin-results-body');
         });
 
-        // دالة الفلترة الموحدة
         function filterData(searchTerm) {
             if (searchTerm === '') return allStudents;
             return allStudents.filter(student => {
@@ -250,7 +240,6 @@
             });
         }
 
-        // عرض الجدول
         function renderTable(data, tbodyId) {
             const tbody = document.getElementById(tbodyId);
             tbody.innerHTML = '';
@@ -271,7 +260,6 @@
             });
         }
 
-        // إضافة سجل
         document.getElementById('add-btn').onclick = async () => {
             const name = document.getElementById('add-name').value.trim();
             const reg = document.getElementById('add-reg').value.trim();
@@ -281,6 +269,7 @@
             if(!name || !reg || !record) {
                 msg.textContent = 'الرجاء تعبئة جميع الحقول';
                 msg.className = 'msg error-msg';
+                msg.classList.remove('hidden');
                 return;
             }
 
@@ -293,15 +282,17 @@
                 });
                 msg.textContent = 'تم إضافة السجل بنجاح!';
                 msg.className = 'msg success-msg';
+                msg.classList.remove('hidden');
                 
                 document.getElementById('add-name').value = '';
                 document.getElementById('add-reg').value = '';
                 document.getElementById('add-record').value = '';
                 
-                loadData(); // تحديث البيانات
+                loadData(); 
             } catch (e) {
                 msg.textContent = 'حدث خطأ أثناء الإضافة';
                 msg.className = 'msg error-msg';
+                msg.classList.remove('hidden');
             }
         };
 
