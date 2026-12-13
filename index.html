@@ -55,7 +55,6 @@
             gap: 20px;
         }
 
-        /* الهيدر */
         .app-header { 
             display: flex; 
             justify-content: space-between; 
@@ -85,7 +84,6 @@
             font-size: 18px; display: flex; justify-content: center; align-items: center;
         }
 
-        /* البطاقات */
         .card { 
             background: var(--card-bg); 
             padding: 20px; 
@@ -94,7 +92,6 @@
         }
         .card-title { font-size: 18px; margin-bottom: 15px; font-weight: 700; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
 
-        /* المدخلات */
         input, button { font-family: 'Tajawal', sans-serif; }
         .input-group { margin-bottom: 15px; }
         input[type="text"], input[type="email"], input[type="password"] { 
@@ -111,7 +108,6 @@
         .row-inputs { display: flex; gap: 15px; }
         .row-inputs .input-group { flex: 1; }
 
-        /* الأزرار */
         button { 
             padding: 12px 20px; 
             background-color: var(--primary); 
@@ -137,7 +133,6 @@
         
         .btn-sm { width: auto; padding: 8px 16px; font-size: 14px; border-radius: 6px; }
 
-        /* الجدول */
         .table-container { 
             width: 100%; 
             overflow-x: auto; 
@@ -148,7 +143,7 @@
             width: 100%; 
             border-collapse: collapse; 
             text-align: right; 
-            min-width: 500px; /* لضمان عدم انضغاط الجدول */
+            min-width: 500px;
         }
         th, td { padding: 14px 15px; border-bottom: 1px solid var(--border); }
         th { background-color: var(--table-head); font-weight: 700; font-size: 14px; color: var(--text-muted); }
@@ -158,7 +153,6 @@
         .action-btns { display: flex; gap: 5px; }
         .action-btn { width: 35px; height: 35px; padding: 0; border-radius: 6px; font-size: 16px; }
 
-        /* النوافذ المنبثقة */
         .modal-overlay { 
             position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
             background: rgba(0,0,0,0.5); display: flex; justify-content: center; 
@@ -183,7 +177,6 @@
 
     <div class="container">
         
-        <!-- الهيدر -->
         <header class="app-header">
             <h1>أرشيف السجلات</h1>
             <div class="header-actions">
@@ -192,7 +185,6 @@
             </div>
         </header>
 
-        <!-- واجهة البحث العامة -->
         <div id="public-view" class="card">
             <div class="input-group">
                 <input type="text" id="public-search-input" placeholder="ابحث بالاسم، رقم القيد، أو رقم القبول...">
@@ -216,7 +208,6 @@
             </div>
         </div>
 
-        <!-- لوحة تحكم المدير -->
         <div id="admin-view" class="hidden">
             <div class="app-header" style="margin-bottom: 20px;">
                 <h1 style="color: var(--secondary);">لوحة المدير 👑</h1>
@@ -264,7 +255,6 @@
 
     </div>
 
-    <!-- نافذة تسجيل الدخول -->
     <div id="login-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <h3>تسجيل دخول المدير</h3>
@@ -282,7 +272,6 @@
         </div>
     </div>
 
-    <!-- نافذة التعديل -->
     <div id="edit-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <h3>تعديل بيانات الطالب</h3>
@@ -332,7 +321,6 @@
         
         let allStudents = []; 
 
-        // الوضع الليلي
         const themeToggle = document.getElementById('theme-toggle');
         if(localStorage.getItem('theme') === 'dark') {
             document.body.classList.add('dark-mode');
@@ -349,7 +337,6 @@
             }
         };
 
-        // دالة تطبيع النصوص
         function normalizeArabic(text) {
             if (!text) return "";
             return text.toString()
@@ -364,12 +351,10 @@
                 .toLowerCase();
         }
 
-        // التنقل
         document.getElementById('show-login-btn').onclick = () => loginModal.classList.remove('hidden');
         document.getElementById('cancel-login-btn').onclick = () => loginModal.classList.add('hidden');
         document.getElementById('cancel-edit-btn').onclick = () => editModal.classList.add('hidden');
 
-        // حالة تسجيل الدخول
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 publicView.classList.add('hidden');
@@ -382,7 +367,6 @@
             }
         });
 
-        // الدخول والخروج
         document.getElementById('login-btn').onclick = () => {
             const email = document.getElementById('email').value;
             const pass = document.getElementById('password').value;
@@ -401,7 +385,6 @@
 
         document.getElementById('logout-btn').onclick = () => signOut(auth);
 
-        // جلب البيانات
         async function loadData() {
             try {
                 const querySnapshot = await getDocs(collection(db, "students"));
@@ -421,7 +404,6 @@
             totalCountEl.textContent = count + ' سجل';
         }
 
-        // البحث
         document.getElementById('public-search-input').addEventListener('input', (e) => {
             const term = normalizeArabic(e.target.value);
             const filtered = filterData(term);
@@ -446,7 +428,6 @@
             });
         }
 
-        // عرض الجدول
         function renderTable(data, tbodyId, isAdmin) {
             const tbody = document.getElementById(tbodyId);
             tbody.innerHTML = '';
@@ -480,16 +461,16 @@
             });
 
             if (isAdmin) {
+                // استخدام currentTarget بدلاً من target لضمان التقاط الزر حتى لو ضغطت على الأيقونة
                 document.querySelectorAll('.edit-trigger').forEach(btn => {
-                    btn.onclick = (e) => openEditModal(e.target.dataset);
+                    btn.onclick = (e) => openEditModal(e.currentTarget.dataset);
                 });
                 document.querySelectorAll('.delete-trigger').forEach(btn => {
-                    btn.onclick = (e) => deleteStudent(e.target.dataset.id);
+                    btn.onclick = (e) => deleteStudent(e.currentTarget.dataset.id);
                 });
             }
         }
 
-        // الإضافة
         document.getElementById('add-btn').onclick = async () => {
             const name = document.getElementById('add-name').value.trim();
             const reg = document.getElementById('add-reg').value.trim();
@@ -527,7 +508,6 @@
             }
         };
 
-        // التعديل والحذف
         function openEditModal(data) {
             document.getElementById('edit-id').value = data.id;
             document.getElementById('edit-name').value = data.name;
