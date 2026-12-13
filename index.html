@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام أرشفة السجلات</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+        body { font-family: 'Tajawal', sans-serif; background-color: #f0f4f8; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-container { background: white; padding: 40px 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); width: 100%; max-width: 350px; text-align: center; }
+        h2 { color: #1e293b; margin-bottom: 5px; }
+        p { color: #64748b; margin-bottom: 25px; font-size: 14px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-family: 'Tajawal', sans-serif; font-size: 15px; }
+        input:focus { outline: none; border-color: #3b82f6; }
+        button { width: 100%; padding: 12px; background-color: #10b981; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; font-family: 'Tajawal', sans-serif; margin-top: 15px; transition: background 0.3s; }
+        button:hover { background-color: #059669; }
+        button:disabled { background-color: #9ca3af; cursor: not-allowed; }
+        .error-msg { color: #ef4444; margin-top: 15px; font-size: 14px; font-weight: bold; }
+        .success-msg { color: #10b981; margin-top: 15px; font-size: 14px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>نظام أرشفة السجلات</h2>
+        <p>الرجاء تسجيل الدخول للمتابعة</p>
+        
+        <input type="email" id="email" placeholder="البريد الإلكتروني" required>
+        <input type="password" id="password" placeholder="كلمة المرور" required>
+        
+        <button id="login-btn">دخول</button>
+        
+        <p id="message" class="error-msg"></p>
+    </div>
+
+    <!-- استدعاء مكتبة Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const supabaseUrl = 'https://xuqqxfsjrawkecuvmld.supabase.co';
+            const supabaseKey = 'sb_publishable_zXkqmD-wTEL-3sYjc8uIUQ_SF98erPW';
+            const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+            const loginBtn = document.getElementById('login-btn');
+            const messageEl = document.getElementById('message');
+
+            loginBtn.addEventListener('click', async () => {
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value;
+
+                if(!email || !password) {
+                    messageEl.textContent = 'الرجاء إدخال البريد وكلمة المرور';
+                    messageEl.className = 'error-msg';
+                    return;
+                }
+
+                loginBtn.textContent = 'جاري التحقق...';
+                loginBtn.disabled = true;
+                messageEl.textContent = '';
+
+                const { data, error } = await supabaseClient.auth.signInWithPassword({
+                    email: email,
+                    password: password,
+                });
+
+                if (error) {
+                    messageEl.textContent = 'خطأ: ' + error.message;
+                    messageEl.className = 'error-msg';
+                    loginBtn.textContent = 'دخول';
+                    loginBtn.disabled = false;
+                } else {
+                    messageEl.textContent = 'تم تسجيل الدخول بنجاح!';
+                    messageEl.className = 'success-msg';
+                    setTimeout(() => {
+                        alert('مبراطوري! أنت الآن مسجل دخول كمدير.');
+                    }, 1000);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
