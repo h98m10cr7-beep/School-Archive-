@@ -6,38 +6,95 @@
     <title>نظام أرشفة السجلات</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
-        body { font-family: 'Tajawal', sans-serif; background-color: #f0f4f8; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .login-container { background: white; padding: 40px 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); width: 100%; max-width: 350px; text-align: center; }
-        h2 { color: #1e293b; margin-bottom: 5px; }
-        p { color: #64748b; margin-bottom: 25px; font-size: 14px; }
-        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-family: 'Tajawal', sans-serif; font-size: 15px; }
+        body { font-family: 'Tajawal', sans-serif; background-color: #f0f4f8; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
+        .container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); width: 100%; max-width: 600px; text-align: center; position: relative; }
+        
+        h2 { color: #1e293b; margin-bottom: 20px; }
+        p { color: #64748b; font-size: 14px; }
+        
+        input, button { font-family: 'Tajawal', sans-serif; }
+        input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
         input:focus { outline: none; border-color: #3b82f6; }
-        button { width: 100%; padding: 12px; background-color: #10b981; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; font-family: 'Tajawal', sans-serif; margin-top: 15px; transition: background 0.3s; }
+        
+        button { padding: 12px; background-color: #10b981; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.3s; width: 100%; margin-top: 10px; }
         button:hover { background-color: #059669; }
-        button:disabled { background-color: #9ca3af; cursor: not-allowed; }
-        .error-msg { color: #ef4444; margin-top: 15px; font-size: 14px; font-weight: bold; }
-        .success-msg { color: #10b981; margin-top: 15px; font-size: 14px; font-weight: bold; }
+        
+        .btn-admin { background-color: #3b82f6; width: auto; padding: 8px 15px; font-size: 14px; position: absolute; top: 20px; left: 20px; margin: 0; }
+        .btn-admin:hover { background-color: #2563eb; }
+        .btn-logout { background-color: #ef4444; margin-bottom: 20px; }
+        .btn-logout:hover { background-color: #dc2626; }
+
+        .results-table { width: 100%; border-collapse: collapse; margin-top: 20px; text-align: right; }
+        .results-table th, .results-table td { padding: 12px; border-bottom: 1px solid #e2e8f0; }
+        .results-table th { background-color: #f8fafc; color: #475569; font-weight: bold; }
+        
+        .hidden { display: none !important; }
+        .error-msg { color: #ef4444; margin-top: 10px; font-weight: bold; font-size: 14px; }
+        .success-msg { color: #10b981; margin-top: 10px; font-weight: bold; font-size: 14px; }
+        
+        .admin-form { background: #f8fafc; padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #e2e8f0; }
     </style>
 </head>
 <body>
-    <div class="login-container">
-        <h2>نظام أرشفة السجلات</h2>
-        <p>الرجاء تسجيل الدخول للمتابعة</p>
+
+    <div class="container">
         
-        <input type="email" id="email" placeholder="البريد الإلكتروني" required>
-        <input type="password" id="password" placeholder="كلمة المرور" required>
-        
-        <button id="login-btn">دخول</button>
-        
-        <p id="message" class="error-msg"></p>
+        <!-- 1. شاشة البحث العامة -->
+        <div id="search-view">
+            <button id="show-login-btn" class="btn-admin">دخول المدير 🔐</button>
+            <h2>أرشيف السجلات</h2>
+            <p>ابحث بالاسم، رقم القيد، أو رقم السجل</p>
+            
+            <input type="text" id="search-input" placeholder="اكتب هنا للبحث...">
+            
+            <table class="results-table" id="results-table">
+                <thead>
+                    <tr>
+                        <th>الاسم الثلاثي</th>
+                        <th>رقم القيد</th>
+                        <th>رقم السجل</th>
+                    </tr>
+                </thead>
+                <tbody id="results-body">
+                    <!-- النتائج راح تظهر هنا -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 2. شاشة تسجيل الدخول للمدير -->
+        <div id="login-view" class="hidden">
+            <h2>تسجيل دخول المدير</h2>
+            <p>هذه الصفحة مخصصة للمدير فقط</p>
+            <input type="email" id="email" placeholder="البريد الإلكتروني" required>
+            <input type="password" id="password" placeholder="كلمة المرور" required>
+            <button id="login-btn">دخول</button>
+            <button id="back-to-search" style="background-color: #64748b; margin-top: 10px;">عودة للبحث</button>
+            <p id="login-message" class="error-msg"></p>
+        </div>
+
+        <!-- 3. لوحة تحكم المدير (إضافة سجلات) -->
+        <div id="admin-view" class="hidden">
+            <button id="logout-btn" class="btn-logout">تسجيل خروج</button>
+            <h2>لوحة إدارة السجلات</h2>
+            
+            <div class="admin-form">
+                <h3>إضافة سجل جديد</h3>
+                <input type="text" id="add-name" placeholder="الاسم الثلاثي">
+                <input type="text" id="add-reg" placeholder="رقم القيد">
+                <input type="text" id="add-record" placeholder="رقم السجل">
+                <button id="add-btn">إضافة السجل</button>
+                <p id="add-message"></p>
+            </div>
+        </div>
+
     </div>
 
-    <!-- استدعاء مكتبات Firebase من جوجل -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        // إعدادات مشروعك الخاصة بجوجل
+        // إعدادات Firebase
         const firebaseConfig = {
             apiKey: "AIzaSyD3R-C4t4k1sSWQUYENqlfCkBGRtTXl48g",
             authDomain: "school-archive-d6f6e.firebaseapp.com",
@@ -48,53 +105,165 @@
             measurementId: "G-JBGYKC5PW7"
         };
 
-        // تهيئة جوجل
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
+        const db = getFirestore(app);
 
-        // ربط الأزرار
-        const loginBtn = document.getElementById('login-btn');
-        const messageEl = document.getElementById('message');
+        // العناصر
+        const searchView = document.getElementById('search-view');
+        const loginView = document.getElementById('login-view');
+        const adminView = document.getElementById('admin-view');
+        
+        const showLoginBtn = document.getElementById('show-login-btn');
+        const backToSearch = document.getElementById('back-to-search');
+        
+        let allStudents = []; // لحفظ البيانات للبحث السريع
 
-        loginBtn.addEventListener('click', () => {
-            const email = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
+        // دالة ذكية لتوحيد النصوص العربية (تتجاهل الهمزات والتاء المربوطة)
+        function normalizeArabic(text) {
+            if (!text) return "";
+            return text
+                .replace(/[أإآٱ]/g, 'ا')
+                .replace(/ى/g, 'ي')
+                .replace(/ة/g, 'ه')
+                .replace(/[\u064B-\u065F\u0670]/g, '') // حذف التشكيل
+                .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+                .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+        }
 
-            if(!email || !password) {
-                messageEl.textContent = 'الرجاء إدخال البريد وكلمة المرور';
-                messageEl.className = 'error-msg';
+        // 1. التنقل بين الشاشات
+        showLoginBtn.addEventListener('click', () => {
+            searchView.classList.add('hidden');
+            loginView.classList.remove('hidden');
+        });
+
+        backToSearch.addEventListener('click', () => {
+            loginView.classList.add('hidden');
+            searchView.classList.remove('hidden');
+        });
+
+        // 2. التحقق من حالة تسجيل الدخول
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // المدير مسجل دخول
+                searchView.classList.add('hidden');
+                loginView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                loadData(); 
+            } else {
+                // لا يوجد تسجيل دخول
+                adminView.classList.add('hidden');
+                searchView.classList.remove('hidden');
+                loadData(); 
+            }
+        });
+
+        // 3. تسجيل الدخول
+        document.getElementById('login-btn').addEventListener('click', () => {
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+            const msg = document.getElementById('login-message');
+            
+            signInWithEmailAndPassword(auth, email, pass)
+                .catch((error) => {
+                    msg.textContent = 'خطأ: البريد أو كلمة المرور غير صحيحة';
+                });
+        });
+
+        // 4. تسجيل الخروج
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            signOut(auth);
+        });
+
+        // 5. جلب البيانات من قاعدة البيانات
+        async function loadData() {
+            const querySnapshot = await getDocs(collection(db, "students"));
+            allStudents = [];
+            querySnapshot.forEach((doc) => {
+                allStudents.push(doc.data());
+            });
+            renderTable(allStudents); 
+        }
+
+        // 6. البحث الذكي (بالاسم، رقم القيد، رقم السجل)
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            const searchTerm = normalizeArabic(e.target.value);
+            
+            if (searchTerm === '') {
+                renderTable(allStudents);
+                return;
+            }
+            
+            const filtered = allStudents.filter(student => {
+                const normName = normalizeArabic(student.name);
+                const normReg = student.regNumber.toString();
+                const normRecord = student.recordNumber.toString();
+
+                return normName.includes(searchTerm) || 
+                       normReg.includes(searchTerm) || 
+                       normRecord.includes(searchTerm);
+            });
+            renderTable(filtered);
+        });
+
+        // 7. عرض النتائج في الجدول
+        function renderTable(data) {
+            const tbody = document.getElementById('results-body');
+            tbody.innerHTML = '';
+            
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">لا توجد نتائج مطابقة</td></tr>';
                 return;
             }
 
-            loginBtn.textContent = 'جاري التحقق...';
-            loginBtn.disabled = true;
-            messageEl.textContent = '';
+            data.forEach(student => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${student.name}</td>
+                    <td>${student.regNumber}</td>
+                    <td>${student.recordNumber}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
 
-            // عملية تسجيل الدخول لجوجل
-            signInWithEmailAndPassword(auth, email, password)
-                .then((userCredential) => {
-                    // نجح الدخول
-                    messageEl.textContent = 'تم تسجيل الدخول بنجاح!';
-                    messageEl.className = 'success-msg';
-                    setTimeout(() => {
-                        alert('مبروك! أنت الآن مسجل دخول كمدير عبر جوجل.');
-                    }, 1000);
-                })
-                .catch((error) => {
-                    // فشل الدخول
-                    const errorCode = error.code;
-                    let errorText = 'حدث خطأ، تأكد من البيانات.';
-                    if (errorCode === 'auth/invalid-credential') {
-                        errorText = 'البريد أو كلمة المرور غير صحيحة';
-                    } else if (errorCode === 'auth/too-many-requests') {
-                        errorText = 'محاولات كثيرة، انتظر قليلاً';
-                    }
-                    messageEl.textContent = 'خطأ: ' + errorText;
-                    messageEl.className = 'error-msg';
-                    loginBtn.textContent = 'دخول';
-                    loginBtn.disabled = false;
+        // 8. إضافة سجل جديد (للمدير فقط)
+        document.getElementById('add-btn').addEventListener('click', async () => {
+            const name = document.getElementById('add-name').value.trim();
+            const reg = document.getElementById('add-reg').value.trim();
+            const record = document.getElementById('add-record').value.trim();
+            const msg = document.getElementById('add-message');
+
+            if(!name || !reg || !record) {
+                msg.textContent = 'الرجاء تعبئة جميع الحقول';
+                msg.className = 'error-msg';
+                return;
+            }
+
+            try {
+                await addDoc(collection(db, "students"), {
+                    name: name,
+                    regNumber: reg,
+                    recordNumber: record,
+                    createdAt: new Date()
                 });
+                msg.textContent = 'تم إضافة السجل بنجاح!';
+                msg.className = 'success-msg';
+                
+                document.getElementById('add-name').value = '';
+                document.getElementById('add-reg').value = '';
+                document.getElementById('add-record').value = '';
+                
+                loadData(); 
+            } catch (e) {
+                msg.textContent = 'حدث خطأ أثناء الإضافة';
+                msg.className = 'error-msg';
+            }
         });
+
     </script>
 </body>
 </html>
