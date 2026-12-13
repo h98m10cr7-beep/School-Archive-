@@ -6,84 +6,126 @@
     <title>نظام أرشفة السجلات</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
-        body { font-family: 'Tajawal', sans-serif; background-color: #f0f4f8; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
-        .container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); width: 100%; max-width: 600px; text-align: center; position: relative; }
         
-        h2 { color: #1e293b; margin-bottom: 20px; }
-        p { color: #64748b; font-size: 14px; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Tajawal', sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; color: #334155; }
+        
+        .container { background: #ffffff; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); width: 100%; max-width: 700px; }
+        
+        h2 { margin-top: 0; margin-bottom: 10px; color: #1e293b; font-size: 24px; text-align: center; }
+        .subtitle { color: #64748b; font-size: 15px; text-align: center; margin-bottom: 25px; }
         
         input, button { font-family: 'Tajawal', sans-serif; }
-        input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
-        input:focus { outline: none; border-color: #3b82f6; }
         
-        button { padding: 12px; background-color: #10b981; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.3s; width: 100%; margin-top: 10px; }
-        button:hover { background-color: #059669; }
+        input { width: 100%; padding: 12px 15px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; transition: border-color 0.3s; }
+        input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
         
-        .btn-admin { background-color: #3b82f6; width: auto; padding: 8px 15px; font-size: 14px; position: absolute; top: 20px; left: 20px; margin: 0; }
-        .btn-admin:hover { background-color: #2563eb; }
-        .btn-logout { background-color: #ef4444; margin-bottom: 20px; }
-        .btn-logout:hover { background-color: #dc2626; }
+        button { padding: 12px 20px; background-color: #10b981; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: all 0.3s; width: 100%; }
+        button:hover { background-color: #059669; transform: translateY(-1px); }
+        
+        .btn-secondary { background-color: #3b82f6; }
+        .btn-secondary:hover { background-color: #2563eb; }
+        .btn-danger { background-color: #ef4444; }
+        .btn-danger:hover { background-color: #dc2626; }
+        .btn-small { width: auto; padding: 8px 15px; font-size: 14px; border-radius: 6px; }
 
-        .results-table { width: 100%; border-collapse: collapse; margin-top: 20px; text-align: right; }
-        .results-table th, .results-table td { padding: 12px; border-bottom: 1px solid #e2e8f0; }
-        .results-table th { background-color: #f8fafc; color: #475569; font-weight: bold; }
+        .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        
+        .card { background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 20px; }
+        .card h3 { margin-top: 0; margin-bottom: 15px; font-size: 18px; color: #1e293b; }
+
+        .results-table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; }
+        .results-table th, .results-table td { padding: 12px 15px; text-align: right; border-bottom: 1px solid #e2e8f0; }
+        .results-table th { background-color: #f1f5f9; color: #475569; font-weight: bold; font-size: 14px; }
+        .results-table tr:last-child td { border-bottom: none; }
+        .results-table tr:hover { background-color: #f8fafc; }
         
         .hidden { display: none !important; }
-        .error-msg { color: #ef4444; margin-top: 10px; font-weight: bold; font-size: 14px; }
-        .success-msg { color: #10b981; margin-top: 10px; font-weight: bold; font-size: 14px; }
-        
-        .admin-form { background: #f8fafc; padding: 20px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #e2e8f0; }
+        .msg { padding: 10px; border-radius: 6px; text-align: center; margin-top: 10px; font-weight: bold; font-size: 14px; }
+        .error-msg { color: #ef4444; background: #fef2f2; }
+        .success-msg { color: #10b981; background: #ecfdf5; }
     </style>
 </head>
 <body>
 
     <div class="container">
         
-        <!-- 1. شاشة البحث العامة -->
-        <div id="search-view">
-            <button id="show-login-btn" class="btn-admin">دخول المدير 🔐</button>
-            <h2>أرشيف السجلات</h2>
-            <p>ابحث بالاسم، رقم القيد، أو رقم السجل</p>
+        <!-- ================= 1. واجهة البحث العامة (للمعاونين والزوار) ================= -->
+        <div id="public-view">
+            <div class="header-actions">
+                <h2>أرشيف السجلات</h2>
+                <button id="show-login-btn" class="btn-secondary btn-small">دخول المدير 🔐</button>
+            </div>
             
-            <input type="text" id="search-input" placeholder="اكتب هنا للبحث...">
-            
-            <table class="results-table" id="results-table">
-                <thead>
-                    <tr>
-                        <th>الاسم الثلاثي</th>
-                        <th>رقم القيد</th>
-                        <th>رقم السجل</th>
-                    </tr>
-                </thead>
-                <tbody id="results-body">
-                    <!-- النتائج راح تظهر هنا -->
-                </tbody>
-            </table>
+            <div class="card">
+                <input type="text" id="public-search-input" placeholder="ابحث بالاسم، رقم القيد، أو رقم القبول...">
+                <table class="results-table" id="public-results-table">
+                    <thead>
+                        <tr>
+                            <th>الاسم الثلاثي</th>
+                            <th>رقم القيد</th>
+                            <th>رقم القبول</th>
+                        </tr>
+                    </thead>
+                    <tbody id="public-results-body">
+                        <!-- النتائج تظهر هنا -->
+                    </tbody>
+                </table>
+            </div>
         </div>
 
-        <!-- 2. شاشة تسجيل الدخول للمدير -->
+        <!-- ================= 2. واجهة تسجيل الدخول ================= -->
         <div id="login-view" class="hidden">
             <h2>تسجيل دخول المدير</h2>
-            <p>هذه الصفحة مخصصة للمدير فقط</p>
-            <input type="email" id="email" placeholder="البريد الإلكتروني" required>
-            <input type="password" id="password" placeholder="كلمة المرور" required>
-            <button id="login-btn">دخول</button>
-            <button id="back-to-search" style="background-color: #64748b; margin-top: 10px;">عودة للبحث</button>
-            <p id="login-message" class="error-msg"></p>
+            <p class="subtitle">هذه الصفحة مخصصة لمدير النظام فقط</p>
+            
+            <div class="card" style="max-width: 400px; margin: 0 auto;">
+                <input type="email" id="email" placeholder="البريد الإلكتروني">
+                <input type="password" id="password" placeholder="كلمة المرور">
+                <button id="login-btn">دخول</button>
+                <p id="login-message" class="msg error-msg hidden"></p>
+            </div>
+            
+            <div style="text-align: center; margin-top: 15px;">
+                <button id="back-to-public" class="btn-secondary btn-small">عودة لواجهة البحث</button>
+            </div>
         </div>
 
-        <!-- 3. لوحة تحكم المدير (إضافة سجلات) -->
+        <!-- ================= 3. لوحة تحكم المدير (بحث + إضافة) ================= -->
         <div id="admin-view" class="hidden">
-            <button id="logout-btn" class="btn-logout">تسجيل خروج</button>
-            <h2>لوحة إدارة السجلات</h2>
+            <div class="header-actions">
+                <h2>لوحة تحكم المدير</h2>
+                <button id="logout-btn" class="btn-danger btn-small">تسجيل خروج</button>
+            </div>
             
-            <div class="admin-form">
+            <!-- نموذج الإضافة -->
+            <div class="card">
                 <h3>إضافة سجل جديد</h3>
                 <input type="text" id="add-name" placeholder="الاسم الثلاثي">
-                <input type="text" id="add-reg" placeholder="رقم القيد">
-                <input type="text" id="add-record" placeholder="رقم السجل">
-                <button id="add-btn">إضافة السجل</button>
-                <p id="add-message"></p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <input type="text" id="add-reg" placeholder="رقم القيد" style="flex: 1;">
+                    <input type="text" id="add-record" placeholder="رقم القبول" style="flex: 1;">
+                </div>
+                <button id="add-btn" style="margin-top: 5px;">إضافة السجل</button>
+                <p id="add-message" class="msg hidden"></p>
+            </div>
+
+            <!-- البحث للمدير -->
+            <div class="card">
+                <h3>البحث في السجلات</h3>
+                <input type="text" id="admin-search-input" placeholder="ابحث هنا...">
+                <table class="results-table" id="admin-results-table">
+                    <thead>
+                        <tr>
+                            <th>الاسم الثلاثي</th>
+                            <th>رقم القيد</th>
+                            <th>رقم القبول</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-results-body">
+                        <!-- النتائج تظهر هنا -->
+                    </tbody>
+                </table>
             </div>
         </div>
 
@@ -94,7 +136,6 @@
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
         import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        // إعدادات Firebase
         const firebaseConfig = {
             apiKey: "AIzaSyD3R-C4t4k1sSWQUYENqlfCkBGRtTXl48g",
             authDomain: "school-archive-d6f6e.firebaseapp.com",
@@ -109,24 +150,21 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // العناصر
-        const searchView = document.getElementById('search-view');
+        // Views
+        const publicView = document.getElementById('public-view');
         const loginView = document.getElementById('login-view');
         const adminView = document.getElementById('admin-view');
         
-        const showLoginBtn = document.getElementById('show-login-btn');
-        const backToSearch = document.getElementById('back-to-search');
-        
-        let allStudents = []; // لحفظ البيانات للبحث السريع
+        let allStudents = []; 
 
-        // دالة ذكية لتوحيد النصوص العربية (تتجاهل الهمزات والتاء المربوطة)
+        // دالة التطبيع
         function normalizeArabic(text) {
             if (!text) return "";
-            return text
+            return text.toString()
                 .replace(/[أإآٱ]/g, 'ا')
                 .replace(/ى/g, 'ي')
                 .replace(/ة/g, 'ه')
-                .replace(/[\u064B-\u065F\u0670]/g, '') // حذف التشكيل
+                .replace(/[\u064B-\u065F\u0670]/g, '')
                 .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
                 .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
                 .replace(/\s+/g, ' ')
@@ -134,88 +172,91 @@
                 .toLowerCase();
         }
 
-        // 1. التنقل بين الشاشات
-        showLoginBtn.addEventListener('click', () => {
-            searchView.classList.add('hidden');
+        // التنقل
+        document.getElementById('show-login-btn').onclick = () => {
+            publicView.classList.add('hidden');
             loginView.classList.remove('hidden');
-        });
+        };
 
-        backToSearch.addEventListener('click', () => {
+        document.getElementById('back-to-public').onclick = () => {
             loginView.classList.add('hidden');
-            searchView.classList.remove('hidden');
-        });
+            publicView.classList.remove('hidden');
+        };
 
-        // 2. التحقق من حالة تسجيل الدخول
+        // حالة تسجيل الدخول
         onAuthStateChanged(auth, (user) => {
             if (user) {
-                // المدير مسجل دخول
-                searchView.classList.add('hidden');
+                publicView.classList.add('hidden');
                 loginView.classList.add('hidden');
                 adminView.classList.remove('hidden');
                 loadData(); 
             } else {
-                // لا يوجد تسجيل دخول
                 adminView.classList.add('hidden');
-                searchView.classList.remove('hidden');
+                publicView.classList.remove('hidden');
                 loadData(); 
             }
         });
 
-        // 3. تسجيل الدخول
-        document.getElementById('login-btn').addEventListener('click', () => {
+        // تسجيل الدخول والخروج
+        document.getElementById('login-btn').onclick = () => {
             const email = document.getElementById('email').value;
             const pass = document.getElementById('password').value;
             const msg = document.getElementById('login-message');
             
             signInWithEmailAndPassword(auth, email, pass)
-                .catch((error) => {
+                .then(() => msg.classList.add('hidden'))
+                .catch(() => {
                     msg.textContent = 'خطأ: البريد أو كلمة المرور غير صحيحة';
+                    msg.classList.remove('hidden');
                 });
-        });
+        };
 
-        // 4. تسجيل الخروج
-        document.getElementById('logout-btn').addEventListener('click', () => {
-            signOut(auth);
-        });
+        document.getElementById('logout-btn').onclick = () => signOut(auth);
 
-        // 5. جلب البيانات من قاعدة البيانات
+        // جلب البيانات
         async function loadData() {
             const querySnapshot = await getDocs(collection(db, "students"));
             allStudents = [];
             querySnapshot.forEach((doc) => {
                 allStudents.push(doc.data());
             });
-            renderTable(allStudents); 
+            // عرض كل البيانات ابتدائياً
+            renderTable(allStudents, 'public-results-body');
+            renderTable(allStudents, 'admin-results-body');
         }
 
-        // 6. البحث الذكي (بالاسم، رقم القيد، رقم السجل)
-        document.getElementById('search-input').addEventListener('input', (e) => {
-            const searchTerm = normalizeArabic(e.target.value);
-            
-            if (searchTerm === '') {
-                renderTable(allStudents);
-                return;
-            }
-            
-            const filtered = allStudents.filter(student => {
+        // البحث للعامة
+        document.getElementById('public-search-input').addEventListener('input', (e) => {
+            const term = normalizeArabic(e.target.value);
+            const filtered = filterData(term);
+            renderTable(filtered, 'public-results-body');
+        });
+
+        // البحث للمدير
+        document.getElementById('admin-search-input').addEventListener('input', (e) => {
+            const term = normalizeArabic(e.target.value);
+            const filtered = filterData(term);
+            renderTable(filtered, 'admin-results-body');
+        });
+
+        // دالة الفلترة الموحدة
+        function filterData(searchTerm) {
+            if (searchTerm === '') return allStudents;
+            return allStudents.filter(student => {
                 const normName = normalizeArabic(student.name);
                 const normReg = student.regNumber.toString();
                 const normRecord = student.recordNumber.toString();
-
-                return normName.includes(searchTerm) || 
-                       normReg.includes(searchTerm) || 
-                       normRecord.includes(searchTerm);
+                return normName.includes(searchTerm) || normReg.includes(searchTerm) || normRecord.includes(searchTerm);
             });
-            renderTable(filtered);
-        });
+        }
 
-        // 7. عرض النتائج في الجدول
-        function renderTable(data) {
-            const tbody = document.getElementById('results-body');
+        // عرض الجدول
+        function renderTable(data, tbodyId) {
+            const tbody = document.getElementById(tbodyId);
             tbody.innerHTML = '';
             
             if (data.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">لا توجد نتائج مطابقة</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: #94a3b8;">لا توجد نتائج مطابقة</td></tr>';
                 return;
             }
 
@@ -230,8 +271,8 @@
             });
         }
 
-        // 8. إضافة سجل جديد (للمدير فقط)
-        document.getElementById('add-btn').addEventListener('click', async () => {
+        // إضافة سجل
+        document.getElementById('add-btn').onclick = async () => {
             const name = document.getElementById('add-name').value.trim();
             const reg = document.getElementById('add-reg').value.trim();
             const record = document.getElementById('add-record').value.trim();
@@ -239,7 +280,7 @@
 
             if(!name || !reg || !record) {
                 msg.textContent = 'الرجاء تعبئة جميع الحقول';
-                msg.className = 'error-msg';
+                msg.className = 'msg error-msg';
                 return;
             }
 
@@ -251,18 +292,18 @@
                     createdAt: new Date()
                 });
                 msg.textContent = 'تم إضافة السجل بنجاح!';
-                msg.className = 'success-msg';
+                msg.className = 'msg success-msg';
                 
                 document.getElementById('add-name').value = '';
                 document.getElementById('add-reg').value = '';
                 document.getElementById('add-record').value = '';
                 
-                loadData(); 
+                loadData(); // تحديث البيانات
             } catch (e) {
                 msg.textContent = 'حدث خطأ أثناء الإضافة';
-                msg.className = 'error-msg';
+                msg.className = 'msg error-msg';
             }
-        });
+        };
 
     </script>
 </body>
