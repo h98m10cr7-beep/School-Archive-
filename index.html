@@ -5,138 +5,252 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>أرشيف السجلات</title>
     
-    <!-- ربط ملف التطبيق (PWA) -->
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#10b981">
     
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
         
-        * { box-sizing: border-box; }
-        body { font-family: 'Tajawal', sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; color: #334155; }
+        /* متغيرات الألوان (للوضعين النهاري والليلي) */
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --secondary: #3b82f6;
+            --danger: #ef4444;
+            --border: #e2e8f0;
+            --table-head: #f1f5f9;
+            --table-stripe: #f8fafc;
+        }
+
+        body.dark-mode {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --border: #334155;
+            --table-head: #334155;
+            --table-stripe: #1e293b;
+        }
+
+        * { box-sizing: border-box; transition: background-color 0.3s, color 0.3s; }
         
-        .container { background: #ffffff; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); width: 100%; max-width: 750px; }
+        body { 
+            font-family: 'Tajawal', sans-serif; 
+            background-color: var(--bg-color); 
+            margin: 0; 
+            padding: 15px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: flex-start; 
+            min-height: 100vh; 
+            color: var(--text-main); 
+        }
         
-        h2 { margin-top: 0; margin-bottom: 10px; color: #1e293b; font-size: 24px; text-align: center; }
-        .subtitle { color: #64748b; font-size: 15px; text-align: center; margin-bottom: 25px; }
+        .container { 
+            background: var(--card-bg); 
+            padding: 25px; 
+            border-radius: 16px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05); 
+            width: 100%; 
+            max-width: 800px; 
+        }
+
+        /* الهيدر والعداد */
+        .main-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 20px; 
+            flex-wrap: wrap; 
+            gap: 10px;
+        }
+        h2 { margin: 0; font-size: 22px; }
+        .header-controls { display: flex; align-items: center; gap: 10px; }
+        
+        .badge {
+            background-color: var(--secondary);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .icon-btn {
+            background: var(--border); border: none; color: var(--text-main);
+            width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+            font-size: 18px; display: flex; justify-content: center; align-items: center;
+        }
         
         input, button { font-family: 'Tajawal', sans-serif; }
         
-        input { width: 100%; padding: 12px 15px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; transition: border-color 0.3s; }
-        input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        /* خانة البحث */
+        .search-wrapper { position: relative; margin-bottom: 15px; }
+        .search-wrapper input { 
+            width: 100%; padding: 14px 15px 14px 40px; border: 1px solid var(--border); 
+            border-radius: 10px; font-size: 16px; background: var(--card-bg); color: var(--text-main);
+        }
+        .search-wrapper input:focus { outline: none; border-color: var(--primary); }
+        .search-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--text-muted); }
+
+        /* الأزرار */
+        button { 
+            padding: 12px 20px; background-color: var(--primary); color: white; 
+            border: none; border-radius: 8px; font-size: 16px; font-weight: bold; 
+            cursor: pointer; transition: all 0.3s; width: 100%; 
+        }
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
         
-        button { padding: 12px 20px; background-color: #10b981; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: all 0.3s; width: 100%; }
-        button:hover { background-color: #059669; transform: translateY(-1px); }
-        
-        .btn-secondary { background-color: #3b82f6; }
-        .btn-secondary:hover { background-color: #2563eb; }
-        .btn-danger { background-color: #ef4444; }
-        .btn-danger:hover { background-color: #dc2626; }
+        .btn-secondary { background-color: var(--secondary); }
+        .btn-danger { background-color: var(--danger); }
         .btn-small { width: auto; padding: 8px 15px; font-size: 14px; border-radius: 6px; }
 
-        .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
         
-        .card { background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 20px; }
-        .card h3 { margin-top: 0; margin-bottom: 15px; font-size: 18px; color: #1e293b; }
+        .card { 
+            background: var(--bg-color); padding: 20px; border-radius: 12px; 
+            border: 1px solid var(--border); margin-bottom: 20px; 
+        }
+        .card h3 { margin-top: 0; margin-bottom: 15px; font-size: 18px; }
 
-        .results-table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; }
-        .results-table th, .results-table td { padding: 12px 15px; text-align: right; border-bottom: 1px solid #e2e8f0; }
-        .results-table th { background-color: #f1f5f9; color: #475569; font-weight: bold; font-size: 14px; }
-        .results-table tr:last-child td { border-bottom: none; }
-        .results-table tr:hover { background-color: #f8fafc; }
+        /* الجدول المتجاوب */
+        .table-responsive { width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+        .results-table { width: 100%; border-collapse: collapse; background: var(--card-bg); text-align: right; white-space: nowrap; }
+        .results-table th, .results-table td { padding: 12px 15px; border-bottom: 1px solid var(--border); }
+        .results-table th { background-color: var(--table-head); font-weight: bold; font-size: 14px; }
+        .results-table tbody tr:nth-child(even) { background-color: var(--table-stripe); }
+        .results-table tr:hover { background-color: var(--border); }
         
         .action-btn { width: auto; padding: 6px 10px; font-size: 14px; margin: 0 2px; border-radius: 4px; }
         
         .hidden { display: none !important; }
         .msg { padding: 10px; border-radius: 6px; text-align: center; margin-top: 10px; font-weight: bold; font-size: 14px; }
-        .error-msg { color: #ef4444; background: #fef2f2; }
-        .success-msg { color: #10b981; background: #ecfdf5; }
+        .error-msg { color: var(--danger); background: rgba(239, 68, 68, 0.1); }
+        .success-msg { color: var(--primary); background: rgba(16, 185, 129, 0.1); }
+        
+        .no-results { text-align: center; color: var(--text-muted); padding: 30px !important; }
 
-        /* نافذة التعديل (Modal) */
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
-        .modal-content { background: white; padding: 25px; border-radius: 12px; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
-        .modal-content h3 { margin-top: 0; color: #1e293b; text-align: center; }
+        /* النوافذ المنبثقة (Modals) */
+        .modal-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.6); display: flex; justify-content: center; 
+            align-items: center; z-index: 1000; backdrop-filter: blur(3px);
+        }
+        .modal-content { 
+            background: var(--card-bg); padding: 25px; border-radius: 12px; 
+            width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); 
+        }
+        .modal-content h3 { margin-top: 0; text-align: center; }
         .modal-buttons { display: flex; gap: 10px; margin-top: 15px; }
+
+        /* التجاوب مع الموبايل */
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            h2 { font-size: 18px; }
+            .badge { font-size: 12px; padding: 4px 8px; }
+            .results-table th, .results-table td { padding: 10px; font-size: 13px; }
+            .card { padding: 15px; }
+        }
     </style>
 </head>
 <body>
 
     <div class="container">
         
+        <!-- الهيدر المشترك -->
+        <div class="main-header">
+            <h2>أرشيف السجلات</h2>
+            <div class="header-controls">
+                <span id="total-count" class="badge">0 سجل</span>
+                <button id="theme-toggle" class="icon-btn" title="تغيير المظهر">🌙</button>
+            </div>
+        </div>
+
         <!-- 1. شاشة البحث العامة -->
         <div id="public-view">
-            <div class="header-actions">
-                <h2>أرشيف السجلات</h2>
+            <div class="card">
+                <div class="search-wrapper">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="public-search-input" placeholder="ابحث بالاسم، رقم القيد، أو رقم القبول...">
+                </div>
+                <div class="table-responsive">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>الاسم الثلاثي</th>
+                                <th>رقم القيد</th>
+                                <th>رقم القبول</th>
+                            </tr>
+                        </thead>
+                        <tbody id="public-results-body"></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
                 <button id="show-login-btn" class="btn-secondary btn-small">دخول المدير 🔐</button>
             </div>
-            
-            <div class="card">
-                <input type="text" id="public-search-input" placeholder="ابحث بالاسم، رقم القيد، أو رقم القبول...">
-                <table class="results-table" id="public-results-table">
-                    <thead>
-                        <tr>
-                            <th>الاسم الثلاثي</th>
-                            <th>رقم القيد</th>
-                            <th>رقم القبول</th>
-                        </tr>
-                    </thead>
-                    <tbody id="public-results-body"></tbody>
-                </table>
-            </div>
         </div>
 
-        <!-- 2. شاشة تسجيل الدخول -->
-        <div id="login-view" class="hidden">
-            <h2>تسجيل دخول المدير</h2>
-            <p class="subtitle">هذه الصفحة مخصصة لمدير النظام فقط</p>
-            
-            <div class="card" style="max-width: 400px; margin: 0 auto;">
-                <input type="email" id="email" placeholder="البريد الإلكتروني">
-                <input type="password" id="password" placeholder="كلمة المرور">
-                <button id="login-btn">دخول</button>
-                <p id="login-message" class="msg error-msg hidden"></p>
-            </div>
-            
-            <div style="text-align: center; margin-top: 15px;">
-                <button id="back-to-public" class="btn-secondary btn-small">عودة لواجهة البحث</button>
-            </div>
-        </div>
-
-        <!-- 3. لوحة تحكم المدير -->
+        <!-- 2. لوحة تحكم المدير -->
         <div id="admin-view" class="hidden">
             <div class="header-actions">
-                <h2>لوحة تحكم المدير</h2>
+                <h3 style="margin: 0;">لوحة تحكم المدير</h3>
                 <button id="logout-btn" class="btn-danger btn-small">تسجيل خروج</button>
             </div>
             
             <div class="card">
                 <h3>إضافة سجل جديد</h3>
-                <input type="text" id="add-name" placeholder="الاسم الثلاثي">
+                <input type="text" id="add-name" placeholder="الاسم الثلاثي (ممكن 3 أو 4 أسماء)">
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <input type="text" id="add-reg" placeholder="رقم القيد" style="flex: 1;">
-                    <input type="text" id="add-record" placeholder="رقم القبول" style="flex: 1;">
+                    <input type="text" id="add-reg" placeholder="رقم القيد" style="flex: 1; min-width: 120px;">
+                    <input type="text" id="add-record" placeholder="رقم القبول" style="flex: 1; min-width: 120px;">
                 </div>
-                <button id="add-btn" style="margin-top: 5px;">إضافة السجل</button>
+                <button id="add-btn" style="margin-top: 10px;">إضافة السجل</button>
                 <p id="add-message" class="msg hidden"></p>
             </div>
 
             <div class="card">
                 <h3>البحث في السجلات (للتعديل أو الحذف)</h3>
-                <input type="text" id="admin-search-input" placeholder="ابحث هنا...">
-                <table class="results-table" id="admin-results-table">
-                    <thead>
-                        <tr>
-                            <th>الاسم الثلاثي</th>
-                            <th>رقم القيد</th>
-                            <th>رقم القبول</th>
-                            <th style="width: 100px;">إجراءات</th>
-                        </tr>
-                    </thead>
-                    <tbody id="admin-results-body"></tbody>
-                </table>
+                <div class="search-wrapper">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="admin-search-input" placeholder="ابحث هنا...">
+                </div>
+                <div class="table-responsive">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>الاسم الثلاثي</th>
+                                <th>رقم القيد</th>
+                                <th>رقم القبول</th>
+                                <th style="width: 100px;">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-results-body"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
+    </div>
+
+    <!-- نافذة تسجيل الدخول (Modal) -->
+    <div id="login-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3>تسجيل دخول المدير</h3>
+            <p style="text-align: center; color: var(--text-muted); font-size: 14px; margin-bottom: 15px;">هذه الصفحة مخصصة لمدير النظام فقط</p>
+            <input type="email" id="email" placeholder="البريد الإلكتروني">
+            <input type="password" id="password" placeholder="كلمة المرور">
+            <p id="login-message" class="msg error-msg hidden"></p>
+            <div class="modal-buttons">
+                <button id="login-btn">دخول</button>
+                <button id="cancel-login-btn" class="btn-secondary">إلغاء</button>
+            </div>
+        </div>
     </div>
 
     <!-- نافذة التعديل (Modal) -->
@@ -150,8 +264,8 @@
                 <input type="text" id="edit-record" placeholder="رقم القبول" style="flex: 1;">
             </div>
             <div class="modal-buttons">
-                <button id="save-edit-btn" style="background-color: #3b82f6;">حفظ التعديلات</button>
-                <button id="cancel-edit-btn" style="background-color: #64748b;">إلغاء</button>
+                <button id="save-edit-btn" class="btn-secondary">حفظ التعديلات</button>
+                <button id="cancel-edit-btn" style="background-color: var(--text-muted);">إلغاء</button>
             </div>
         </div>
     </div>
@@ -175,23 +289,38 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // 🔥 هذي هي الميزة السحرية للأوفلاين 🔥
+        // تفعيل ميزة العمل بدون إنترنت
         enableIndexedDbPersistence(db).catch((err) => {
-            if (err.code == 'failed-precondition') {
-                // إذا كان مفتوح أكثر من تبويب، الأوفلاين ما يشتغل
-                console.log('Persistence failed: multiple tabs open');
-            } else if (err.code == 'unimplemented') {
-                // إذا كان المتصفح قديم وما يدعم الميزة
-                console.log('Persistence failed: browser not supported');
-            }
+            console.log('Persistence error:', err.code);
         });
 
+        // عناصر الواجهة
         const publicView = document.getElementById('public-view');
-        const loginView = document.getElementById('login-view');
         const adminView = document.getElementById('admin-view');
+        const loginModal = document.getElementById('login-modal');
+        const editModal = document.getElementById('edit-modal');
+        const totalCountEl = document.getElementById('total-count');
         
         let allStudents = []; 
 
+        // --- الوضع الليلي ---
+        const themeToggle = document.getElementById('theme-toggle');
+        if(localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+            themeToggle.textContent = '☀️';
+        }
+        themeToggle.onclick = () => {
+            document.body.classList.toggle('dark-mode');
+            if(document.body.classList.contains('dark-mode')) {
+                localStorage.setItem('theme', 'dark');
+                themeToggle.textContent = '☀️';
+            } else {
+                localStorage.setItem('theme', 'light');
+                themeToggle.textContent = '🌙';
+            }
+        };
+
+        // --- دالة تطبيع النصوص العربية ---
         function normalizeArabic(text) {
             if (!text) return "";
             return text.toString()
@@ -206,20 +335,15 @@
                 .toLowerCase();
         }
 
-        document.getElementById('show-login-btn').onclick = () => {
-            publicView.classList.add('hidden');
-            loginView.classList.remove('hidden');
-        };
+        // --- التنقل ---
+        document.getElementById('show-login-btn').onclick = () => loginModal.classList.remove('hidden');
+        document.getElementById('cancel-login-btn').onclick = () => loginModal.classList.add('hidden');
+        document.getElementById('cancel-edit-btn').onclick = () => editModal.classList.add('hidden');
 
-        document.getElementById('back-to-public').onclick = () => {
-            loginView.classList.add('hidden');
-            publicView.classList.remove('hidden');
-        };
-
+        // --- حالة تسجيل الدخول ---
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 publicView.classList.add('hidden');
-                loginView.classList.add('hidden');
                 adminView.classList.remove('hidden');
                 loadData(); 
             } else {
@@ -229,21 +353,26 @@
             }
         });
 
+        // --- تسجيل الدخول والخروج ---
         document.getElementById('login-btn').onclick = () => {
             const email = document.getElementById('email').value;
             const pass = document.getElementById('password').value;
             const msg = document.getElementById('login-message');
             
             signInWithEmailAndPassword(auth, email, pass)
-                .then(() => msg.classList.add('hidden'))
+                .then(() => {
+                    msg.classList.add('hidden');
+                    loginModal.classList.add('hidden');
+                })
                 .catch(() => {
-                    msg.textContent = 'خطأ: البريد أو كلمة المرور غير صحيحة (أو لا يوجد اتصال بالإنترنت)';
+                    msg.textContent = 'خطأ: البريد أو كلمة المرور غير صحيحة (أو لا يوجد إنترنت)';
                     msg.classList.remove('hidden');
                 });
         };
 
         document.getElementById('logout-btn').onclick = () => signOut(auth);
 
+        // --- جلب البيانات وتحديث العداد ---
         async function loadData() {
             try {
                 const querySnapshot = await getDocs(collection(db, "students"));
@@ -251,22 +380,31 @@
                 querySnapshot.forEach((doc) => {
                     allStudents.push({ id: doc.id, ...doc.data() });
                 });
+                updateCount(allStudents.length);
                 renderTable(allStudents, 'public-results-body', false);
                 renderTable(allStudents, 'admin-results-body', true);
             } catch (error) {
-                // إذا كان بدون نت، يحاول يجيب البيانات من الكاش
-                console.log("Fetching from cache...");
+                console.log("Offline mode active.");
             }
         }
 
+        function updateCount(count) {
+            totalCountEl.textContent = count + ' سجل';
+        }
+
+        // --- البحث ---
         document.getElementById('public-search-input').addEventListener('input', (e) => {
             const term = normalizeArabic(e.target.value);
-            renderTable(filterData(term), 'public-results-body', false);
+            const filtered = filterData(term);
+            updateCount(filtered.length);
+            renderTable(filtered, 'public-results-body', false);
         });
 
         document.getElementById('admin-search-input').addEventListener('input', (e) => {
             const term = normalizeArabic(e.target.value);
-            renderTable(filterData(term), 'admin-results-body', true);
+            const filtered = filterData(term);
+            updateCount(filtered.length);
+            renderTable(filtered, 'admin-results-body', true);
         });
 
         function filterData(searchTerm) {
@@ -279,12 +417,19 @@
             });
         }
 
+        // --- عرض الجدول ---
         function renderTable(data, tbodyId, isAdmin) {
             const tbody = document.getElementById(tbodyId);
             tbody.innerHTML = '';
             
             if (data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="${isAdmin ? 4 : 3}" style="text-align:center; color: #94a3b8;">لا توجد نتائج مطابقة</td></tr>`;
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="${isAdmin ? 4 : 3}" class="no-results">
+                            <div style="font-size: 30px; margin-bottom: 10px;">🔍</div>
+                            لا توجد نتائج مطابقة
+                        </td>
+                    </tr>`;
                 return;
             }
 
@@ -319,6 +464,7 @@
             }
         }
 
+        // --- الإضافة ---
         document.getElementById('add-btn').onclick = async () => {
             const name = document.getElementById('add-name').value.trim();
             const reg = document.getElementById('add-reg').value.trim();
@@ -349,14 +495,13 @@
                 
                 loadData(); 
             } catch (e) {
-                msg.textContent = 'حدث خطأ أثناء الإضافة (تأكد من وجود إنترنت)';
+                msg.textContent = 'حدث خطأ (تأكد من وجود إنترنت)';
                 msg.className = 'msg error-msg';
                 msg.classList.remove('hidden');
             }
         };
 
-        const editModal = document.getElementById('edit-modal');
-
+        // --- التعديل والحذف ---
         function openEditModal(data) {
             document.getElementById('edit-id').value = data.id;
             document.getElementById('edit-name').value = data.name;
@@ -364,10 +509,6 @@
             document.getElementById('edit-record').value = data.record;
             editModal.classList.remove('hidden');
         }
-
-        document.getElementById('cancel-edit-btn').onclick = () => {
-            editModal.classList.add('hidden');
-        };
 
         document.getElementById('save-edit-btn').onclick = async () => {
             const id = document.getElementById('edit-id').value;
@@ -406,7 +547,6 @@
         }
     </script>
 
-    <!-- ربط الـ Service Worker -->
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
