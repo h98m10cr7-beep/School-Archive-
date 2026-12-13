@@ -32,50 +32,68 @@
         <p id="message" class="error-msg"></p>
     </div>
 
-    <!-- استدعاء مكتبة Supabase -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const supabaseUrl = 'https://xuqqxfsjrawkecuvmld.supabase.co';
-            const supabaseKey = 'sb_publishable_zXkqmD-wTEL-3sYjc8uIUQ_SF98erPW';
-            const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+    <!-- استدعاء مكتبات Firebase من جوجل -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-            const loginBtn = document.getElementById('login-btn');
-            const messageEl = document.getElementById('message');
+        // إعدادات مشروعك الخاصة بجوجل
+        const firebaseConfig = {
+            apiKey: "AIzaSyD3R-C4t4k1sSWQUYENqlfCkBGRtTXl48g",
+            authDomain: "school-archive-d6f6e.firebaseapp.com",
+            projectId: "school-archive-d6f6e",
+            storageBucket: "school-archive-d6f6e.firebasestorage.app",
+            messagingSenderId: "694174095664",
+            appId: "1:694174095664:web:e89d679d365ba74e5450f5",
+            measurementId: "G-JBGYKC5PW7"
+        };
 
-            loginBtn.addEventListener('click', async () => {
-                const email = document.getElementById('email').value.trim();
-                const password = document.getElementById('password').value;
+        // تهيئة جوجل
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
 
-                if(!email || !password) {
-                    messageEl.textContent = 'الرجاء إدخال البريد وكلمة المرور';
-                    messageEl.className = 'error-msg';
-                    return;
-                }
+        // ربط الأزرار
+        const loginBtn = document.getElementById('login-btn');
+        const messageEl = document.getElementById('message');
 
-                loginBtn.textContent = 'جاري التحقق...';
-                loginBtn.disabled = true;
-                messageEl.textContent = '';
+        loginBtn.addEventListener('click', () => {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
 
-                const { data, error } = await supabaseClient.auth.signInWithPassword({
-                    email: email,
-                    password: password,
-                });
+            if(!email || !password) {
+                messageEl.textContent = 'الرجاء إدخال البريد وكلمة المرور';
+                messageEl.className = 'error-msg';
+                return;
+            }
 
-                if (error) {
-                    messageEl.textContent = 'خطأ: ' + error.message;
-                    messageEl.className = 'error-msg';
-                    loginBtn.textContent = 'دخول';
-                    loginBtn.disabled = false;
-                } else {
+            loginBtn.textContent = 'جاري التحقق...';
+            loginBtn.disabled = true;
+            messageEl.textContent = '';
+
+            // عملية تسجيل الدخول لجوجل
+            signInWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    // نجح الدخول
                     messageEl.textContent = 'تم تسجيل الدخول بنجاح!';
                     messageEl.className = 'success-msg';
                     setTimeout(() => {
-                        alert('مبراطوري! أنت الآن مسجل دخول كمدير.');
+                        alert('مبروك! أنت الآن مسجل دخول كمدير عبر جوجل.');
                     }, 1000);
-                }
-            });
+                })
+                .catch((error) => {
+                    // فشل الدخول
+                    const errorCode = error.code;
+                    let errorText = 'حدث خطأ، تأكد من البيانات.';
+                    if (errorCode === 'auth/invalid-credential') {
+                        errorText = 'البريد أو كلمة المرور غير صحيحة';
+                    } else if (errorCode === 'auth/too-many-requests') {
+                        errorText = 'محاولات كثيرة، انتظر قليلاً';
+                    }
+                    messageEl.textContent = 'خطأ: ' + errorText;
+                    messageEl.className = 'error-msg';
+                    loginBtn.textContent = 'دخول';
+                    loginBtn.disabled = false;
+                });
         });
     </script>
 </body>
