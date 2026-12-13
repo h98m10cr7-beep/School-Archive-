@@ -7,6 +7,9 @@
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#10b981">
     
+    <!-- مكتبة الإكسيل -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap');
         
@@ -24,13 +27,21 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.3s, color 0.3s; }
         body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); color: var(--text-main); padding: 20px 15px; display: flex; justify-content: center; min-height: 100vh; }
-        .container { width: 100%; max-width: 800px; display: flex; flex-direction: column; gap: 20px; }
+        .container { width: 100%; max-width: 850px; display: flex; flex-direction: column; gap: 20px; }
 
-        .app-header { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 15px 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); flex-wrap: wrap; gap: 15px; }
+        .app-header { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 15px 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); flex-wrap: wrap; gap: 15px; position: relative; }
         .app-header h1 { font-size: 22px; font-weight: 700; }
         .header-actions { display: flex; align-items: center; gap: 10px; }
         .badge { background-color: rgba(59, 130, 246, 0.1); color: var(--secondary); padding: 6px 14px; border-radius: 20px; font-size: 14px; font-weight: bold; }
+        
+        /* القائمة المنسدلة */
+        .dropdown { position: relative; display: inline-block; }
         .icon-btn { background: var(--bg-color); border: 1px solid var(--border); color: var(--text-main); width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; }
+        .dropdown-content { display: none; position: absolute; left: 0; top: 50px; background-color: var(--card-bg); min-width: 200px; box-shadow: 0 8px 16px rgba(0,0,0,0.15); border-radius: 8px; z-index: 100; border: 1px solid var(--border); overflow: hidden; }
+        .dropdown-content.show { display: block; }
+        .dropdown-content button, .dropdown-content label { display: block; width: 100%; padding: 12px 15px; text-align: right; background: none; border: none; color: var(--text-main); font-family: 'Tajawal', sans-serif; font-size: 15px; cursor: pointer; border-bottom: 1px solid var(--border); transition: background 0.2s; }
+        .dropdown-content button:last-child { border-bottom: none; }
+        .dropdown-content button:hover, .dropdown-content label:hover { background-color: var(--bg-color); }
 
         .card { background: var(--card-bg); padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         .card-title { font-size: 18px; margin-bottom: 15px; font-weight: 700; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
@@ -77,13 +88,24 @@
             <h1>أرشيف السجلات</h1>
             <div class="header-actions">
                 <span id="total-count" class="badge">0 سجل</span>
-                <button id="theme-toggle" class="icon-btn">🌙</button>
+                
+                <!-- القائمة المنسدلة -->
+                <div class="dropdown">
+                    <button id="menu-btn" class="icon-btn">⚙️</button>
+                    <div id="dropdown-menu" class="dropdown-content">
+                        <button id="menu-theme">🌙 الوضع الليلي</button>
+                        <button id="menu-export">📤 تصدير إلى Excel</button>
+                        <label for="excel-upload">📥 استيراد من Excel<input type="file" id="excel-upload" accept=".xlsx, .xls" style="display:none;"></label>
+                        <button id="menu-backup">💾 حفظ نسخة احتياطية</button>
+                        <button id="menu-logout" class="hidden" style="color: var(--danger);">🚪 تسجيل خروج</button>
+                    </div>
+                </div>
             </div>
         </header>
 
         <div id="public-view" class="card">
             <div class="input-group">
-                <input type="text" id="public-search-input" placeholder="ابحث بالاسم، رقم القيد، أو رقم القبول...">
+                <input type="text" id="search-input" placeholder="ابحث بالاسم، رقم القيد، أو رقم القبول...">
             </div>
             <div class="table-container">
                 <table>
@@ -92,55 +114,34 @@
                             <th>الاسم الثلاثي</th>
                             <th>رقم القيد</th>
                             <th>رقم القبول</th>
+                            <th id="actions-th" class="hidden" style="width: 100px;">إجراءات</th>
                         </tr>
                     </thead>
-                    <tbody id="public-results-body"></tbody>
+                    <tbody id="results-body">
+                        <tr><td colspan="4" class="empty-state">اكتب في خانة البحث لعرض النتائج...</td></tr>
+                    </tbody>
                 </table>
             </div>
-            <div style="text-align: center; margin-top: 20px;">
+            <div id="login-prompt" style="text-align: center; margin-top: 20px;">
                 <button id="show-login-btn" class="btn-secondary btn-sm">دخول المدير 🔐</button>
             </div>
         </div>
 
-        <div id="admin-view" class="hidden">
-            <div class="app-header" style="margin-bottom: 20px;">
-                <h1 style="color: var(--secondary);">لوحة المدير 👑</h1>
-                <button id="logout-btn" class="btn-danger btn-sm">تسجيل خروج</button>
+        <div id="admin-view" class="hidden card">
+            <h2 class="card-title">إضافة سجل جديد (مدير)</h2>
+            <div class="input-group">
+                <input type="text" id="add-name" placeholder="الاسم الثلاثي (ممكن 3 أو 4 أسماء)">
             </div>
-            <div class="card">
-                <h2 class="card-title">إضافة سجل جديد</h2>
-                <div class="input-group">
-                    <input type="text" id="add-name" placeholder="الاسم الثلاثي (ممكن 3 أو 4 أسماء)">
-                </div>
-                <div class="row-inputs">
-                    <div class="input-group"><input type="text" id="add-reg" placeholder="رقم القيد"></div>
-                    <div class="input-group"><input type="text" id="add-record" placeholder="رقم القبول"></div>
-                </div>
-                <button id="add-btn">إضافة السجل</button>
-                <p id="add-message" class="msg hidden"></p>
+            <div class="row-inputs">
+                <div class="input-group"><input type="text" id="add-reg" placeholder="رقم القيد"></div>
+                <div class="input-group"><input type="text" id="add-record" placeholder="رقم القبول"></div>
             </div>
-            <div class="card">
-                <h2 class="card-title">البحث في السجلات (للتعديل أو الحذف)</h2>
-                <div class="input-group">
-                    <input type="text" id="admin-search-input" placeholder="ابحث هنا...">
-                </div>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>الاسم الثلاثي</th>
-                                <th>رقم القيد</th>
-                                <th>رقم القبول</th>
-                                <th style="width: 100px;">إجراءات</th>
-                            </tr>
-                        </thead>
-                        <tbody id="admin-results-body"></tbody>
-                    </table>
-                </div>
-            </div>
+            <button id="add-btn">إضافة السجل</button>
+            <p id="add-message" class="msg hidden"></p>
         </div>
     </div>
 
+    <!-- نافذة تسجيل الدخول -->
     <div id="login-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <h3>تسجيل دخول المدير</h3>
@@ -154,6 +155,7 @@
         </div>
     </div>
 
+    <!-- نافذة التعديل -->
     <div id="edit-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <h3>تعديل بيانات الطالب</h3>
@@ -173,7 +175,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD3R-C4t4k1sSWQUYENqlfCkBGRtTXl48g",
@@ -194,38 +196,127 @@
         const loginModal = document.getElementById('login-modal');
         const editModal = document.getElementById('edit-modal');
         const totalCountEl = document.getElementById('total-count');
+        const resultsBody = document.getElementById('results-body');
+        const searchInput = document.getElementById('search-input');
+        const actionsTh = document.getElementById('actions-th');
+        
         let allStudents = []; 
+        let isAdminUser = false;
+        let searchTimeout;
 
-        const themeToggle = document.getElementById('theme-toggle');
+        // --- إعدادات القائمة المنسدلة ---
+        const menuBtn = document.getElementById('menu-btn');
+        const dropdownMenu = document.getElementById('dropdown-menu');
+        menuBtn.onclick = (e) => { e.stopPropagation(); dropdownMenu.classList.toggle('show'); };
+        window.onclick = () => dropdownMenu.classList.remove('show');
+
+        // الوضع الليلي
+        const themeToggle = document.getElementById('menu-theme');
         if(localStorage.getItem('theme') === 'dark') {
             document.body.classList.add('dark-mode');
-            themeToggle.textContent = '☀️';
+            themeToggle.textContent = '☀️ الوضع النهاري';
         }
         themeToggle.onclick = () => {
             document.body.classList.toggle('dark-mode');
             if(document.body.classList.contains('dark-mode')) {
-                localStorage.setItem('theme', 'dark'); themeToggle.textContent = '☀️';
+                localStorage.setItem('theme', 'dark'); themeToggle.textContent = '☀️ الوضع النهاري';
             } else {
-                localStorage.setItem('theme', 'light'); themeToggle.textContent = '🌙';
+                localStorage.setItem('theme', 'light'); themeToggle.textContent = '🌙 الوضع الليلي';
             }
         };
 
+        // --- دالة تطبيع النصوص ---
         function normalizeArabic(text) {
             if (!text) return "";
             return text.toString().replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[\u064B-\u065F\u0670]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\s+/g, ' ').trim().toLowerCase();
         }
 
+        // --- حالة تسجيل الدخول ---
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                isAdminUser = true;
+                adminView.classList.remove('hidden');
+                document.getElementById('login-prompt').classList.add('hidden');
+                document.getElementById('menu-logout').classList.remove('hidden');
+                actionsTh.classList.remove('hidden');
+                fetchAllData(); // جلب البيانات بالخلفية للبحث
+            } else {
+                isAdminUser = false;
+                adminView.classList.add('hidden');
+                document.getElementById('login-prompt').classList.remove('hidden');
+                document.getElementById('menu-logout').classList.add('hidden');
+                actionsTh.classList.add('hidden');
+                fetchAllData(); // جلب البيانات للزوار
+            }
+        });
+
+        // --- جلب البيانات (بدون عرض فوري) ---
+        async function fetchAllData() {
+            try {
+                const querySnapshot = await getDocs(collection(db, "students"));
+                allStudents = [];
+                querySnapshot.forEach((doc) => { allStudents.push({ id: doc.id, ...doc.data() }); });
+                updateCount(allStudents.length);
+                // ما نعرض الجدول هنا عشان يضل خفيف، نعرضه بس لما يبحث
+            } catch (error) { console.log("Error", error); }
+        }
+
+        function updateCount(count) { totalCountEl.textContent = count + ' سجل'; }
+
+        // --- البحث (يشتغل بس لما تكتب) ---
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            const term = e.target.value.trim();
+            
+            if (term === '') {
+                resultsBody.innerHTML = '<tr><td colspan="4" class="empty-state">اكتب في خانة البحث لعرض النتائج...</td></tr>';
+                updateCount(allStudents.length);
+                return;
+            }
+
+            // تأخير بسيط عشان ما يعلق التطبيق أثناء الكتابة السريعة
+            searchTimeout = setTimeout(() => {
+                const normTerm = normalizeArabic(term);
+                const filtered = allStudents.filter(student => 
+                    normalizeArabic(student.name).includes(normTerm) || 
+                    student.regNumber.toString().includes(term) || 
+                    student.recordNumber.toString().includes(term)
+                );
+                updateCount(filtered.length);
+                renderTable(filtered);
+            }, 300);
+        });
+
+        // --- عرض الجدول ---
+        function renderTable(data) {
+            resultsBody.innerHTML = '';
+            if (data.length === 0) {
+                resultsBody.innerHTML = `<tr><td colspan="${isAdminUser ? 4 : 3}" class="empty-state">لا توجد نتائج مطابقة</td></tr>`;
+                return;
+            }
+            data.forEach(student => {
+                const tr = document.createElement('tr');
+                let html = `<td>${student.name}</td><td>${student.regNumber}</td><td>${student.recordNumber}</td>`;
+                if (isAdminUser) {
+                    html += `<td><div class="action-btns">
+                        <button class="btn-secondary action-btn edit-trigger" data-id="${student.id}" data-name="${student.name}" data-reg="${student.regNumber}" data-record="${student.recordNumber}">✏️</button>
+                        <button class="btn-danger action-btn delete-trigger" data-id="${student.id}">🗑️</button>
+                    </div></td>`;
+                }
+                tr.innerHTML = html; resultsBody.appendChild(tr);
+            });
+            if (isAdminUser) {
+                document.querySelectorAll('.edit-trigger').forEach(btn => btn.onclick = (e) => openEditModal(e.currentTarget.dataset));
+                document.querySelectorAll('.delete-trigger').forEach(btn => btn.onclick = (e) => deleteStudent(e.currentTarget.dataset.id));
+            }
+        }
+
+        // --- تسجيل الدخول والخروج ---
         document.getElementById('show-login-btn').onclick = () => loginModal.classList.remove('hidden');
         document.getElementById('cancel-login-btn').onclick = () => loginModal.classList.add('hidden');
         document.getElementById('cancel-edit-btn').onclick = () => editModal.classList.add('hidden');
-
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                publicView.classList.add('hidden'); adminView.classList.remove('hidden'); loadData(); 
-            } else {
-                adminView.classList.add('hidden'); publicView.classList.remove('hidden'); loadData(); 
-            }
-        });
+        
+        document.getElementById('menu-logout').onclick = () => signOut(auth);
 
         document.getElementById('login-btn').onclick = () => {
             const email = document.getElementById('email').value;
@@ -238,63 +329,7 @@
             });
         };
 
-        document.getElementById('logout-btn').onclick = () => signOut(auth);
-
-        async function loadData() {
-            try {
-                const querySnapshot = await getDocs(collection(db, "students"));
-                allStudents = [];
-                querySnapshot.forEach((doc) => { allStudents.push({ id: doc.id, ...doc.data() }); });
-                updateCount(allStudents.length);
-                renderTable(allStudents, 'public-results-body', false);
-                renderTable(allStudents, 'admin-results-body', true);
-            } catch (error) { console.log("Error", error); }
-        }
-
-        function updateCount(count) { totalCountEl.textContent = count + ' سجل'; }
-
-        document.getElementById('public-search-input').addEventListener('input', (e) => {
-            const filtered = filterData(normalizeArabic(e.target.value));
-            updateCount(filtered.length); renderTable(filtered, 'public-results-body', false);
-        });
-        document.getElementById('admin-search-input').addEventListener('input', (e) => {
-            const filtered = filterData(normalizeArabic(e.target.value));
-            updateCount(filtered.length); renderTable(filtered, 'admin-results-body', true);
-        });
-
-        function filterData(searchTerm) {
-            if (searchTerm === '') return allStudents;
-            return allStudents.filter(student => 
-                normalizeArabic(student.name).includes(searchTerm) || 
-                student.regNumber.toString().includes(searchTerm) || 
-                student.recordNumber.toString().includes(searchTerm)
-            );
-        }
-
-        function renderTable(data, tbodyId, isAdmin) {
-            const tbody = document.getElementById(tbodyId);
-            tbody.innerHTML = '';
-            if (data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="${isAdmin ? 4 : 3}" class="empty-state">لا توجد نتائج مطابقة</td></tr>`;
-                return;
-            }
-            data.forEach(student => {
-                const tr = document.createElement('tr');
-                let html = `<td>${student.name}</td><td>${student.regNumber}</td><td>${student.recordNumber}</td>`;
-                if (isAdmin) {
-                    html += `<td><div class="action-btns">
-                        <button class="btn-secondary action-btn edit-trigger" data-id="${student.id}" data-name="${student.name}" data-reg="${student.regNumber}" data-record="${student.recordNumber}">✏️</button>
-                        <button class="btn-danger action-btn delete-trigger" data-id="${student.id}">🗑️</button>
-                    </div></td>`;
-                }
-                tr.innerHTML = html; tbody.appendChild(tr);
-            });
-            if (isAdmin) {
-                document.querySelectorAll('.edit-trigger').forEach(btn => btn.onclick = (e) => openEditModal(e.currentTarget.dataset));
-                document.querySelectorAll('.delete-trigger').forEach(btn => btn.onclick = (e) => deleteStudent(e.currentTarget.dataset.id));
-            }
-        }
-
+        // --- الإضافة ---
         document.getElementById('add-btn').onclick = async () => {
             const name = document.getElementById('add-name').value.trim();
             const reg = document.getElementById('add-reg').value.trim();
@@ -307,10 +342,12 @@
                 await addDoc(collection(db, "students"), { name, regNumber: reg, recordNumber: record, createdAt: new Date() });
                 msg.textContent = 'تم إضافة السجل بنجاح!'; msg.className = 'msg success-msg'; msg.classList.remove('hidden');
                 document.getElementById('add-name').value = ''; document.getElementById('add-reg').value = ''; document.getElementById('add-record').value = '';
-                loadData(); setTimeout(() => msg.classList.add('hidden'), 3000);
+                fetchAllData(); searchInput.value = ''; resultsBody.innerHTML = '<tr><td colspan="4" class="empty-state">اكتب في خانة البحث لعرض النتائج...</td></tr>';
+                setTimeout(() => msg.classList.add('hidden'), 3000);
             } catch (e) { msg.textContent = 'حدث خطأ أثناء الإضافة'; msg.className = 'msg error-msg'; msg.classList.remove('hidden'); }
         };
 
+        // --- التعديل والحذف ---
         function openEditModal(data) {
             document.getElementById('edit-id').value = data.id;
             document.getElementById('edit-name').value = data.name;
@@ -327,16 +364,85 @@
             if(!name || !reg || !record) { alert('الرجاء تعبئة جميع الحقول'); return; }
             try {
                 await updateDoc(doc(db, "students", id), { name, regNumber: reg, recordNumber: record });
-                editModal.classList.add('hidden'); loadData(); 
+                editModal.classList.add('hidden'); fetchAllData(); searchInput.dispatchEvent(new Event('input'));
             } catch (e) { alert('حدث خطأ أثناء التعديل'); }
         };
 
         async function deleteStudent(id) {
             if (confirm('هل أنت متأكد من حذف هذا السجل نهائياً؟')) {
-                try { await deleteDoc(doc(db, "students", id)); loadData(); } 
+                try { await deleteDoc(doc(db, "students", id)); fetchAllData(); searchInput.dispatchEvent(new Event('input')); } 
                 catch (e) { alert('حدث خطأ أثناء الحذف'); }
             }
         }
+
+        // --- تصدير إلى إكسيل ---
+        document.getElementById('menu-export').onclick = () => {
+            if(allStudents.length === 0) { alert('لا توجد بيانات للتصدير'); return; }
+            const ws = XLSX.utils.json_to_sheet(allStudents.map(s => ({ 'الاسم الثلاثي': s.name, 'رقم القيد': s.regNumber, 'رقم القبول': s.recordNumber })));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "الطلاب");
+            XLSX.writeFile(wb, "سجلات_الطلاب.xlsx");
+        };
+
+        // --- حفظ نسخة احتياطية JSON ---
+        document.getElementById('menu-backup').onclick = () => {
+            if(allStudents.length === 0) { alert('لا توجد بيانات للحفظ'); return; }
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(allStudents, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "backup_school_archive.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        };
+
+        // --- استيراد من إكسيل ---
+        document.getElementById('excel-upload').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if(!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async (event) => {
+                try {
+                    const data = new Uint8Array(event.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+                    
+                    if(jsonData.length === 0) { alert('الملف فاضي أو غير صحيح'); return; }
+                    
+                    if(!confirm(`تم العثور على ${jsonData.length} سجل. هل تريد إضافتهم الآن؟`)) return;
+
+                    const batch = writeBatch(db);
+                    let addedCount = 0;
+                    
+                    jsonData.forEach(row => {
+                        const name = row['الاسم الثلاثي'] || row['الاسم'] || row['Name'];
+                        const reg = row['رقم القيد'] || row['قيد'] || row['Reg'];
+                        const record = row['رقم القبول'] || row['قبول'] || row['Record'];
+
+                        if(name && reg && record) {
+                            const newDocRef = doc(collection(db, "students"));
+                            batch.set(newDocRef, { name: String(name), regNumber: String(reg), recordNumber: String(record), createdAt: new Date() });
+                            addedCount++;
+                        }
+                    });
+
+                    if(addedCount > 0) {
+                        await batch.commit();
+                        alert(`تم إضافة ${addedCount} سجل بنجاح!`);
+                        fetchAllData();
+                    } else {
+                        alert('لم يتم العثور على أعمدة صحيحة. تأكد من وجود أعمدة: الاسم الثلاثي، رقم القيد، رقم القبول');
+                    }
+                } catch(err) {
+                    alert('حدث خطأ أثناء قراءة الملف. تأكد من أنه ملف إكسيل صحيح.');
+                    console.error(err);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            e.target.value = ''; // تصفير الحقل عشان يقدر يرفع ملف ثاني
+        });
     </script>
 </body>
 </html>
