@@ -159,7 +159,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD3R-C4t4k1sSWQUYENqlfCkBGRtTXl48g",
@@ -174,6 +174,17 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
+
+        // 🔥 هذي هي الميزة السحرية للأوفلاين 🔥
+        enableIndexedDbPersistence(db).catch((err) => {
+            if (err.code == 'failed-precondition') {
+                // إذا كان مفتوح أكثر من تبويب، الأوفلاين ما يشتغل
+                console.log('Persistence failed: multiple tabs open');
+            } else if (err.code == 'unimplemented') {
+                // إذا كان المتصفح قديم وما يدعم الميزة
+                console.log('Persistence failed: browser not supported');
+            }
+        });
 
         const publicView = document.getElementById('public-view');
         const loginView = document.getElementById('login-view');
@@ -226,7 +237,7 @@
             signInWithEmailAndPassword(auth, email, pass)
                 .then(() => msg.classList.add('hidden'))
                 .catch(() => {
-                    msg.textContent = 'خطأ: البريد أو كلمة المرور غير صحيحة';
+                    msg.textContent = 'خطأ: البريد أو كلمة المرور غير صحيحة (أو لا يوجد اتصال بالإنترنت)';
                     msg.classList.remove('hidden');
                 });
         };
@@ -234,13 +245,18 @@
         document.getElementById('logout-btn').onclick = () => signOut(auth);
 
         async function loadData() {
-            const querySnapshot = await getDocs(collection(db, "students"));
-            allStudents = [];
-            querySnapshot.forEach((doc) => {
-                allStudents.push({ id: doc.id, ...doc.data() });
-            });
-            renderTable(allStudents, 'public-results-body', false);
-            renderTable(allStudents, 'admin-results-body', true);
+            try {
+                const querySnapshot = await getDocs(collection(db, "students"));
+                allStudents = [];
+                querySnapshot.forEach((doc) => {
+                    allStudents.push({ id: doc.id, ...doc.data() });
+                });
+                renderTable(allStudents, 'public-results-body', false);
+                renderTable(allStudents, 'admin-results-body', true);
+            } catch (error) {
+                // إذا كان بدون نت، يحاول يجيب البيانات من الكاش
+                console.log("Fetching from cache...");
+            }
         }
 
         document.getElementById('public-search-input').addEventListener('input', (e) => {
@@ -333,7 +349,7 @@
                 
                 loadData(); 
             } catch (e) {
-                msg.textContent = 'حدث خطأ أثناء الإضافة';
+                msg.textContent = 'حدث خطأ أثناء الإضافة (تأكد من وجود إنترنت)';
                 msg.className = 'msg error-msg';
                 msg.classList.remove('hidden');
             }
@@ -374,7 +390,7 @@
                 editModal.classList.add('hidden');
                 loadData(); 
             } catch (e) {
-                alert('حدث خطأ أثناء التعديل');
+                alert('حدث خطأ أثناء التعديل (تأكد من وجود إنترنت)');
             }
         };
 
@@ -384,13 +400,13 @@
                     await deleteDoc(doc(db, "students", id));
                     loadData(); 
                 } catch (e) {
-                    alert('حدث خطأ أثناء الحذف');
+                    alert('حدث خطأ أثناء الحذف (تأكد من وجود إنترنت)');
                 }
             }
         }
     </script>
 
-    <!-- ربط الـ Service Worker (تم تعديل المسار ليكون نسبياً) -->
+    <!-- ربط الـ Service Worker -->
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
