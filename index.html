@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام أرشفة السجلات</title>
+    <title>أرشيف السجلات</title>
+    <!-- ربط ملف التطبيق (PWA) -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#10b981">
+    
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
         
@@ -47,7 +51,7 @@
         .error-msg { color: #ef4444; background: #fef2f2; }
         .success-msg { color: #10b981; background: #ecfdf5; }
 
-        /* نافذة التعديل المنبثقة (Modal) */
+        /* نافذة التعديل (Modal) */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
         .modal-content { background: white; padding: 25px; border-radius: 12px; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
         .modal-content h3 { margin-top: 0; color: #1e293b; text-align: center; }
@@ -58,7 +62,7 @@
 
     <div class="container">
         
-        <!-- 1. واجهة البحث العامة -->
+        <!-- 1. شاشة البحث العامة -->
         <div id="public-view">
             <div class="header-actions">
                 <h2>أرشيف السجلات</h2>
@@ -80,7 +84,7 @@
             </div>
         </div>
 
-        <!-- 2. واجهة تسجيل الدخول -->
+        <!-- 2. شاشة تسجيل الدخول -->
         <div id="login-view" class="hidden">
             <h2>تسجيل دخول المدير</h2>
             <p class="subtitle">هذه الصفحة مخصصة لمدير النظام فقط</p>
@@ -190,7 +194,6 @@
                 .toLowerCase();
         }
 
-        // التنقل
         document.getElementById('show-login-btn').onclick = () => {
             publicView.classList.add('hidden');
             loginView.classList.remove('hidden');
@@ -201,7 +204,6 @@
             publicView.classList.remove('hidden');
         };
 
-        // حالة تسجيل الدخول
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 publicView.classList.add('hidden');
@@ -215,7 +217,6 @@
             }
         });
 
-        // تسجيل الدخول والخروج
         document.getElementById('login-btn').onclick = () => {
             const email = document.getElementById('email').value;
             const pass = document.getElementById('password').value;
@@ -231,7 +232,6 @@
 
         document.getElementById('logout-btn').onclick = () => signOut(auth);
 
-        // جلب البيانات (مع الـ ID الخاص بكل وثيقة عشان نعدلها أو نحذفها)
         async function loadData() {
             const querySnapshot = await getDocs(collection(db, "students"));
             allStudents = [];
@@ -242,7 +242,6 @@
             renderTable(allStudents, 'admin-results-body', true);
         }
 
-        // البحث
         document.getElementById('public-search-input').addEventListener('input', (e) => {
             const term = normalizeArabic(e.target.value);
             renderTable(filterData(term), 'public-results-body', false);
@@ -263,7 +262,6 @@
             });
         }
 
-        // عرض الجدول
         function renderTable(data, tbodyId, isAdmin) {
             const tbody = document.getElementById(tbodyId);
             tbody.innerHTML = '';
@@ -281,7 +279,6 @@
                     <td>${student.recordNumber}</td>
                 `;
                 
-                // إضافة أزرار التعديل والحذف للمدير فقط
                 if (isAdmin) {
                     html += `
                         <td>
@@ -295,7 +292,6 @@
                 tbody.appendChild(tr);
             });
 
-            // ربط أزرار التعديل والحذف
             if (isAdmin) {
                 document.querySelectorAll('.edit-trigger').forEach(btn => {
                     btn.onclick = (e) => openEditModal(e.target.dataset);
@@ -306,7 +302,6 @@
             }
         }
 
-        // إضافة سجل
         document.getElementById('add-btn').onclick = async () => {
             const name = document.getElementById('add-name').value.trim();
             const reg = document.getElementById('add-reg').value.trim();
@@ -343,7 +338,6 @@
             }
         };
 
-        // --- دوال التعديل والحذف ---
         const editModal = document.getElementById('edit-modal');
 
         function openEditModal(data) {
@@ -377,7 +371,7 @@
                     recordNumber: record
                 });
                 editModal.classList.add('hidden');
-                loadData(); // تحديث الجدول
+                loadData(); 
             } catch (e) {
                 alert('حدث خطأ أثناء التعديل');
             }
@@ -387,7 +381,7 @@
             if (confirm('هل أنت متأكد من حذف هذا السجل نهائياً؟')) {
                 try {
                     await deleteDoc(doc(db, "students", id));
-                    loadData(); // تحديث الجدول
+                    loadData(); 
                 } catch (e) {
                     alert('حدث خطأ أثناء الحذف');
                 }
