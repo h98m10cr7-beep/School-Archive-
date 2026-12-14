@@ -25,126 +25,121 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.3s, color 0.3s; }
-        body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); color: var(--text-main); padding: 20px 15px; display: flex; justify-content: center; min-height: 100vh; }
-        .container { width: 100%; max-width: 850px; display: flex; flex-direction: column; gap: 20px; }
+        body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); color: var(--text-main); padding: 15px; display: flex; justify-content: center; min-height: 100vh; }
+        .container { width: 100%; max-width: 850px; display: flex; flex-direction: column; gap: 15px; }
 
-        /* الهيدر */
+        /* الهيدر والتوزيع */
         .app-header { 
             display: flex; 
             justify-content: space-between; 
             align-items: center; 
             background: var(--card-bg); 
-            padding: 15px 20px; 
+            padding: 12px 15px; 
             border-radius: 12px; 
             box-shadow: 0 2px 10px rgba(0,0,0,0.05); 
             position: relative; 
         }
-        .app-header h1 { font-size: 20px; font-weight: 700; color: var(--text-main); }
+        .app-header h1 { font-size: 18px; font-weight: 700; }
         
-        /* الجزء الأيسر (العداد + الترس) */
         .header-actions { display: flex; align-items: center; gap: 10px; }
         
         .badge { 
             background-color: rgba(59, 130, 246, 0.1); 
             color: var(--secondary); 
-            padding: 8px 14px; 
+            padding: 5px 12px; 
             border-radius: 20px; 
-            font-size: 14px; 
+            font-size: 13px; 
             font-weight: bold; 
             white-space: nowrap;
         }
 
-        /* القائمة المنسدلة */
+        /* القائمة المنسدلة (مودرن) */
         .dropdown { position: relative; }
-        .icon-btn { 
-            background: var(--bg-color); 
-            border: 1px solid var(--border); 
-            color: var(--text-main); 
-            width: 42px; 
-            height: 42px; 
-            border-radius: 50%; 
-            cursor: pointer; 
-            font-size: 20px; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-        }
-        
-        /* التعديل السحري: تفتح باتجاه اليمين وتنزل لتحت */
+        .icon-btn { background: var(--bg-color); border: 1px solid var(--border); color: var(--text-main); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; transition: background 0.2s; }
+        .icon-btn:hover { background: var(--border); }
+
         .dropdown-content { 
             display: none; 
             position: absolute; 
-            top: 55px; 
-            left: 0; /* يلتصق باليسار عشان تنفتح القائمة باتجاه اليمين */
-            width: 240px; 
+            top: 48px; 
+            left: 0; 
+            right: auto;
+            width: 170px; 
             background-color: var(--card-bg); 
-            box-shadow: 0 10px 25px rgba(0,0,0,0.15); 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15); 
             border-radius: 10px; 
             z-index: 1000; 
             border: 1px solid var(--border); 
-            overflow: hidden; 
-            animation: fadeIn 0.2s ease-in-out;
+            padding: 5px;
+            animation: fadeIn 0.2s ease-out;
         }
         
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
         .dropdown-content.show { display: block; }
         
         .dropdown-content button, .dropdown-content label { 
-            display: block; 
-            width: 100%; 
-            padding: 14px 15px; 
-            text-align: right; 
-            background: none; 
-            border: none; 
-            color: var(--text-main); 
-            font-family: 'Tajawal', sans-serif; 
-            font-size: 15px; 
-            cursor: pointer; 
-            border-bottom: 1px solid var(--border); 
-            transition: background 0.2s; 
-            margin: 0; 
+            display: flex; align-items: center; width: 100%; padding: 10px 12px; 
+            text-align: right; background: none; border: none; color: var(--text-main); 
+            font-family: 'Tajawal', sans-serif; font-size: 14px; font-weight: 500;
+            cursor: pointer; border-radius: 6px; transition: background 0.2s; margin-bottom: 2px; gap: 8px;
         }
-        .dropdown-content button:last-child { border-bottom: none; }
         .dropdown-content button:hover, .dropdown-content label:hover { background-color: var(--bg-color); }
+        .dropdown-content button:last-child { margin-bottom: 0; }
 
-        /* باقي التصميم */
-        .card { background: var(--card-bg); padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-        .card-title { font-size: 18px; margin-bottom: 15px; font-weight: 700; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+        /* الكاردات */
+        .card { background: var(--card-bg); padding: 15px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .card-title { font-size: 16px; margin-bottom: 15px; font-weight: 700; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
 
         input, button { font-family: 'Tajawal', sans-serif; }
-        .input-group { margin-bottom: 15px; }
-        input[type="text"], input[type="email"], input[type="password"] { width: 100%; padding: 12px 15px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 15px; background: var(--bg-color); color: var(--text-main); }
+        .input-group { margin-bottom: 12px; }
+        input[type="text"], input[type="email"], input[type="password"] { width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 15px; background: var(--bg-color); color: var(--text-main); }
         input:focus { outline: none; border-color: var(--primary); background: var(--card-bg); }
         
-        .row-inputs { display: flex; gap: 15px; }
+        .row-inputs { display: flex; gap: 10px; }
         .row-inputs .input-group { flex: 1; }
 
-        button { padding: 12px 20px; background-color: var(--primary); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: all 0.2s; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        button { padding: 12px 20px; background-color: var(--primary); color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; transition: all 0.2s; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; }
         button:hover { background-color: var(--primary-hover); }
         .btn-secondary { background-color: var(--secondary); }
         .btn-danger { background-color: var(--danger); }
-        .btn-sm { width: auto; padding: 8px 16px; font-size: 14px; border-radius: 6px; }
+        .btn-sm { width: auto; padding: 8px 20px; font-size: 14px; border-radius: 6px; }
 
-        .table-container { width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
-        table { width: 100%; border-collapse: collapse; text-align: right; min-width: 500px; }
-        th, td { padding: 14px 15px; border-bottom: 1px solid var(--border); }
-        th { background-color: var(--table-head); font-weight: 700; font-size: 14px; color: var(--text-muted); }
+        /* الجدول المتجاوب */
+        .table-container { width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; text-align: right; table-layout: fixed; }
+        th, td { padding: 12px 8px; border-bottom: 1px solid var(--border); font-size: 14px; word-wrap: break-word; }
+        th { background-color: var(--table-head); font-weight: 700; font-size: 13px; color: var(--text-muted); }
         tbody tr:nth-child(even) { background-color: var(--table-stripe); }
         
-        .action-btns { display: flex; gap: 5px; }
-        .action-btn { width: 35px; height: 35px; padding: 0; border-radius: 6px; font-size: 16px; }
+        /* توزيع مساحات الأعمدة لتناسب الموبايل */
+        th:nth-child(1), td:nth-child(1) { width: 40%; }
+        th:nth-child(2), td:nth-child(2) { width: 30%; }
+        th:nth-child(3), td:nth-child(3) { width: 30%; }
+        th:nth-child(4), td:nth-child(4) { width: 90px; text-align: center; }
+
+        .action-btns { display: flex; gap: 4px; justify-content: center; }
+        .action-btn { width: 32px; height: 32px; padding: 0; border-radius: 6px; font-size: 14px; }
+
+        #login-prompt { display: flex; justify-content: center; margin-top: 15px; }
 
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(4px); padding: 15px; }
-        .modal-content { background: var(--card-bg); padding: 25px; border-radius: 16px; width: 100%; max-width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
-        .modal-content h3 { text-align: center; margin-bottom: 20px; font-size: 20px; }
+        .modal-content { background: var(--card-bg); padding: 20px; border-radius: 16px; width: 100%; max-width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .modal-content h3 { text-align: center; margin-bottom: 15px; font-size: 18px; }
         .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
 
         .hidden { display: none !important; }
-        .msg { padding: 10px; border-radius: 8px; text-align: center; margin-top: 15px; font-weight: bold; font-size: 14px; }
+        .msg { padding: 10px; border-radius: 8px; text-align: center; margin-top: 15px; font-weight: bold; font-size: 13px; }
         .error-msg { color: var(--danger); background: rgba(239, 68, 68, 0.1); }
         .success-msg { color: var(--primary); background: rgba(16, 185, 129, 0.1); }
-        .empty-state { text-align: center; padding: 30px !important; color: var(--text-muted); }
+        .empty-state { text-align: center; padding: 25px !important; color: var(--text-muted); }
+        
+        /* سجل التلاعب */
+        .log-list { max-height: 400px; overflow-y: auto; text-align: right; padding-left: 5px; }
+        .log-item { padding: 10px; border-bottom: 1px solid var(--border); font-size: 13px; }
+        .log-item.add { border-right: 4px solid var(--primary); }
+        .log-item.delete { border-right: 4px solid var(--danger); }
+        .log-item.edit { border-right: 4px solid var(--secondary); }
+        .log-time { font-size: 11px; color: var(--text-muted); display: block; margin-top: 5px;}
     </style>
 </head>
 <body>
@@ -153,19 +148,18 @@
         <header class="app-header">
             <h1>أرشيف السجلات</h1>
             <div class="header-actions">
-                <!-- إحصائيات السجلات -->
                 <span id="total-count" class="badge">0 سجل</span>
                 
-                <!-- القائمة المنسدلة -->
                 <div class="dropdown">
                     <button id="menu-btn" class="icon-btn">⚙️</button>
                     <div id="dropdown-menu" class="dropdown-content">
-                        <button id="menu-theme">🌙 الوضع الليلي</button>
-                        <button id="menu-export">📤 تصدير إلى Excel</button>
-                        <label for="excel-upload">📥 استيراد من Excel<input type="file" id="excel-upload" accept=".xlsx, .xls" style="display:none;"></label>
-                        <button id="menu-json-export">💾 تصدير نسخة احتياطية (JSON)</button>
-                        <label for="json-upload">📂 استيراد نسخة احتياطية (JSON)<input type="file" id="json-upload" accept=".json" style="display:none;"></label>
-                        <button id="menu-logout" class="hidden" style="color: var(--danger);">🚪 تسجيل خروج</button>
+                        <button id="menu-theme">🌙 ليلي</button>
+                        <button id="menu-export">📤 تصدير Excel</button>
+                        <label for="excel-upload">📥 استيراد Excel<input type="file" id="excel-upload" accept=".xlsx, .xls" style="display:none;"></label>
+                        <button id="menu-json-export">💾 حفظ نسخة</button>
+                        <label for="json-upload">📂 استعادة نسخة<input type="file" id="json-upload" accept=".json" style="display:none;"></label>
+                        <button id="menu-audit-log">🕵️ السجل</button>
+                        <button id="menu-logout" class="hidden" style="color: var(--danger);">🚪 خروج</button>
                     </div>
                 </div>
             </div>
@@ -182,7 +176,7 @@
                             <th>الاسم الثلاثي</th>
                             <th>رقم القيد</th>
                             <th>رقم القبول</th>
-                            <th id="actions-th" class="hidden" style="width: 100px;">إجراءات</th>
+                            <th id="actions-th" class="hidden">إجراءات</th>
                         </tr>
                     </thead>
                     <tbody id="results-body">
@@ -190,7 +184,7 @@
                     </tbody>
                 </table>
             </div>
-            <div id="login-prompt" style="text-align: center; margin-top: 20px;">
+            <div id="login-prompt">
                 <button id="show-login-btn" class="btn-secondary btn-sm">دخول المدير 🔐</button>
             </div>
         </div>
@@ -198,7 +192,7 @@
         <div id="admin-view" class="hidden card">
             <h2 class="card-title">إضافة سجل جديد (مدير)</h2>
             <div class="input-group">
-                <input type="text" id="add-name" placeholder="الاسم الثلاثي (ممكن 3 أو 4 أسماء)">
+                <input type="text" id="add-name" placeholder="الاسم الثلاثي">
             </div>
             <div class="row-inputs">
                 <div class="input-group"><input type="text" id="add-reg" placeholder="رقم القيد"></div>
@@ -209,6 +203,7 @@
         </div>
     </div>
 
+    <!-- نافذة تسجيل الدخول -->
     <div id="login-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <h3>تسجيل دخول المدير</h3>
@@ -222,6 +217,7 @@
         </div>
     </div>
 
+    <!-- نافذة التعديل -->
     <div id="edit-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <h3>تعديل بيانات الطالب</h3>
@@ -238,10 +234,35 @@
         </div>
     </div>
 
+    <!-- نافذة التأكيد المخصصة -->
+    <div id="confirm-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 id="confirm-title">تأكيد</h3>
+            <p id="confirm-text" style="text-align: center; color: var(--text-main); margin-bottom: 15px; font-size: 15px; line-height: 1.5;"></p>
+            <div class="modal-buttons">
+                <button id="confirm-yes-btn">نعم، متأكد</button>
+                <button id="confirm-no-btn" class="btn-secondary" style="background-color: var(--text-muted);">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة سجل التلاعب -->
+    <div id="audit-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 600px;">
+            <h3>🕵️ سجل التلاعب بالبيانات</h3>
+            <div id="audit-list" class="log-list">
+                <p style="text-align:center;">جاري تحميل السجل...</p>
+            </div>
+            <div class="modal-buttons">
+                <button id="close-audit-btn" class="btn-secondary">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, writeBatch, setDoc, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyD3R-C4t4k1sSWQUYENqlfCkBGRtTXl48g",
@@ -260,6 +281,8 @@
         const adminView = document.getElementById('admin-view');
         const loginModal = document.getElementById('login-modal');
         const editModal = document.getElementById('edit-modal');
+        const confirmModal = document.getElementById('confirm-modal');
+        const auditModal = document.getElementById('audit-modal');
         const totalCountEl = document.getElementById('total-count');
         const resultsBody = document.getElementById('results-body');
         const searchInput = document.getElementById('search-input');
@@ -268,6 +291,17 @@
         let allStudents = []; 
         let isAdminUser = false;
         let searchTimeout;
+        let confirmCallback = null;
+
+        async function logAction(actionType, targetName) {
+            if(!auth.currentUser) return;
+            try {
+                await addDoc(collection(db, "audit_logs"), {
+                    action: actionType, targetName: targetName,
+                    adminEmail: auth.currentUser.email, timestamp: serverTimestamp()
+                });
+            } catch(e) { console.log("Error logging", e); }
+        }
 
         const menuBtn = document.getElementById('menu-btn');
         const dropdownMenu = document.getElementById('dropdown-menu');
@@ -276,15 +310,14 @@
 
         const themeToggle = document.getElementById('menu-theme');
         if(localStorage.getItem('theme') === 'dark') {
-            document.body.classList.add('dark-mode');
-            themeToggle.textContent = '☀️ الوضع النهاري';
+            document.body.classList.add('dark-mode'); themeToggle.textContent = '☀️ نهاري';
         }
         themeToggle.onclick = () => {
             document.body.classList.toggle('dark-mode');
             if(document.body.classList.contains('dark-mode')) {
-                localStorage.setItem('theme', 'dark'); themeToggle.textContent = '☀️ الوضع النهاري';
+                localStorage.setItem('theme', 'dark'); themeToggle.textContent = '☀️ نهاري';
             } else {
-                localStorage.setItem('theme', 'light'); themeToggle.textContent = '🌙 الوضع الليلي';
+                localStorage.setItem('theme', 'light'); themeToggle.textContent = '🌙 ليلي';
             }
         };
 
@@ -328,8 +361,7 @@
             
             if (term === '') {
                 resultsBody.innerHTML = '<tr><td colspan="4" class="empty-state">اكتب في خانة البحث لعرض النتائج...</td></tr>';
-                updateCount(allStudents.length);
-                return;
+                updateCount(allStudents.length); return;
             }
 
             searchTimeout = setTimeout(() => {
@@ -356,21 +388,20 @@
                 if (isAdminUser) {
                     html += `<td><div class="action-btns">
                         <button class="btn-secondary action-btn edit-trigger" data-id="${student.id}" data-name="${student.name}" data-reg="${student.regNumber}" data-record="${student.recordNumber}">✏️</button>
-                        <button class="btn-danger action-btn delete-trigger" data-id="${student.id}">🗑️</button>
+                        <button class="btn-danger action-btn delete-trigger" data-id="${student.id}" data-name="${student.name}">🗑️</button>
                     </div></td>`;
                 }
                 tr.innerHTML = html; resultsBody.appendChild(tr);
             });
             if (isAdminUser) {
                 document.querySelectorAll('.edit-trigger').forEach(btn => btn.onclick = (e) => openEditModal(e.currentTarget.dataset));
-                document.querySelectorAll('.delete-trigger').forEach(btn => btn.onclick = (e) => deleteStudent(e.currentTarget.dataset.id));
+                document.querySelectorAll('.delete-trigger').forEach(btn => btn.onclick = (e) => confirmDelete(e.currentTarget.dataset.id, e.currentTarget.dataset.name));
             }
         }
 
         document.getElementById('show-login-btn').onclick = () => loginModal.classList.remove('hidden');
         document.getElementById('cancel-login-btn').onclick = () => loginModal.classList.add('hidden');
         document.getElementById('cancel-edit-btn').onclick = () => editModal.classList.add('hidden');
-        
         document.getElementById('menu-logout').onclick = () => signOut(auth);
 
         document.getElementById('login-btn').onclick = () => {
@@ -384,21 +415,50 @@
             });
         };
 
+        function showConfirm(title, text, callback, isDanger = false) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-title').style.color = isDanger ? 'var(--danger)' : 'var(--text-main)';
+            document.getElementById('confirm-text').textContent = text;
+            const yesBtn = document.getElementById('confirm-yes-btn');
+            yesBtn.style.backgroundColor = isDanger ? 'var(--danger)' : 'var(--primary)';
+            confirmCallback = callback;
+            confirmModal.classList.remove('hidden');
+        }
+
+        document.getElementById('confirm-no-btn').onclick = () => { confirmModal.classList.add('hidden'); confirmCallback = null; };
+        document.getElementById('confirm-yes-btn').onclick = () => {
+            if(confirmCallback) confirmCallback();
+            confirmModal.classList.add('hidden'); confirmCallback = null;
+        };
+
         document.getElementById('add-btn').onclick = async () => {
             const name = document.getElementById('add-name').value.trim();
             const reg = document.getElementById('add-reg').value.trim();
             const record = document.getElementById('add-record').value.trim();
             const msg = document.getElementById('add-message');
+            
             if(!name || !reg || !record) {
                 msg.textContent = 'الرجاء تعبئة جميع الحقول'; msg.className = 'msg error-msg'; msg.classList.remove('hidden'); return;
             }
+            
             try {
-                await addDoc(collection(db, "students"), { name, regNumber: reg, recordNumber: record, createdAt: new Date() });
+                const newDocRef = doc(collection(db, "students"));
+                const newStudent = { id: newDocRef.id, name, regNumber: reg, recordNumber: record };
+                
+                allStudents.push(newStudent);
+                updateCount(allStudents.length);
+                searchInput.dispatchEvent(new Event('input')); 
+                
                 msg.textContent = 'تم إضافة السجل بنجاح!'; msg.className = 'msg success-msg'; msg.classList.remove('hidden');
                 document.getElementById('add-name').value = ''; document.getElementById('add-reg').value = ''; document.getElementById('add-record').value = '';
-                fetchAllData(); searchInput.value = ''; resultsBody.innerHTML = '<tr><td colspan="4" class="empty-state">اكتب في خانة البحث لعرض النتائج...</td></tr>';
                 setTimeout(() => msg.classList.add('hidden'), 3000);
-            } catch (e) { msg.textContent = 'حدث خطأ أثناء الإضافة'; msg.className = 'msg error-msg'; msg.classList.remove('hidden'); }
+
+                await setDoc(newDocRef, { name, regNumber: reg, recordNumber: record, createdAt: new Date() });
+                logAction('إضافة', name);
+            } catch (e) { 
+                msg.textContent = 'حدث خطأ أثناء الإضافة'; msg.className = 'msg error-msg'; msg.classList.remove('hidden');
+                fetchAllData();
+            }
         };
 
         function openEditModal(data) {
@@ -409,27 +469,75 @@
             editModal.classList.remove('hidden');
         }
 
-        document.getElementById('save-edit-btn').onclick = async () => {
+        document.getElementById('save-edit-btn').onclick = () => {
             const id = document.getElementById('edit-id').value;
             const name = document.getElementById('edit-name').value.trim();
             const reg = document.getElementById('edit-reg').value.trim();
             const record = document.getElementById('edit-record').value.trim();
+            const oldName = allStudents.find(s => s.id === id)?.name;
+
             if(!name || !reg || !record) { alert('الرجاء تعبئة جميع الحقول'); return; }
-            try {
-                await updateDoc(doc(db, "students", id), { name, regNumber: reg, recordNumber: record });
-                editModal.classList.add('hidden'); fetchAllData(); searchInput.dispatchEvent(new Event('input'));
-            } catch (e) { alert('حدث خطأ أثناء التعديل'); }
+            editModal.classList.add('hidden');
+            
+            showConfirm('تأكيد التعديل', `هل أنت متأكد من حفظ التعديلات على بيانات الطالب (${oldName})؟`, async () => {
+                try {
+                    const index = allStudents.findIndex(s => s.id === id);
+                    if(index > -1) {
+                        allStudents[index] = { id, name, regNumber: reg, recordNumber: record };
+                        searchInput.dispatchEvent(new Event('input'));
+                    }
+                    await updateDoc(doc(db, "students", id), { name, regNumber: reg, recordNumber: record });
+                    logAction('تعديل', name);
+                } catch (e) { alert('حدث خطأ أثناء التعديل'); fetchAllData(); }
+            }, false);
         };
 
-        async function deleteStudent(id) {
-            if (confirm('هل أنت متأكد من حذف هذا السجل نهائياً؟')) {
-                try { await deleteDoc(doc(db, "students", id)); fetchAllData(); searchInput.dispatchEvent(new Event('input')); } 
-                catch (e) { alert('حدث خطأ أثناء الحذف'); }
-            }
+        function confirmDelete(id, name) {
+            showConfirm('⚠️ تأكيد الحذف النهائي', `هل أنت متأكد من حذف الطالب (${name})؟ لا يمكن التراجع عن هذا الإجراء وسيتم مسحه نهائياً.`, async () => {
+                try {
+                    allStudents = allStudents.filter(s => s.id !== id);
+                    updateCount(allStudents.length);
+                    searchInput.dispatchEvent(new Event('input'));
+
+                    await deleteDoc(doc(db, "students", id));
+                    logAction('حذف', name);
+                } catch (e) { alert('حدث خطأ أثناء الحذف'); fetchAllData(); }
+            }, true);
         }
 
+        document.getElementById('menu-audit-log').onclick = async () => {
+            auditModal.classList.remove('hidden');
+            const listEl = document.getElementById('audit-list');
+            listEl.innerHTML = '<p style="text-align:center;">جاري تحميل السجل...</p>';
+            
+            try {
+                const q = query(collection(db, "audit_logs"), orderBy("timestamp", "desc"), limit(100));
+                const querySnapshot = await getDocs(q);
+                if(querySnapshot.empty) { listEl.innerHTML = '<p style="text-align:center;">لا توجد عمليات مسجلة.</p>'; return; }
+
+                listEl.innerHTML = '';
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const date = data.timestamp ? data.timestamp.toDate().toLocaleString('ar-EG') : 'غير معروف';
+                    let actionText = '', cssClass = '';
+                    if(data.action === 'إضافة') { actionText = '➕ إضافة'; cssClass = 'add'; }
+                    else if(data.action === 'تعديل') { actionText = '✏️ تعديل'; cssClass = 'edit'; }
+                    else if(data.action === 'حذف') { actionText = '🗑️ حذف'; cssClass = 'delete'; }
+
+                    listEl.innerHTML += `
+                        <div class="log-item ${cssClass}">
+                            <strong>${actionText}:</strong> ${data.targetName}
+                            <span class="log-time">بواسطة: ${data.adminEmail} | ${date}</span>
+                        </div>
+                    `;
+                });
+            } catch (error) { listEl.innerHTML = '<p style="text-align:center; color: red;">حدث خطأ في جلب السجل.</p>'; }
+        };
+        document.getElementById('close-audit-btn').onclick = () => auditModal.classList.add('hidden');
+
+        // التصدير والاستيراد
         document.getElementById('menu-export').onclick = () => {
-            if(allStudents.length === 0) { alert('لا توجد بيانات للتصدير'); return; }
+            if(allStudents.length === 0) { alert('لا توجد بيانات'); return; }
             const ws = XLSX.utils.json_to_sheet(allStudents.map(s => ({ 'الاسم الثلاثي': s.name, 'رقم القيد': s.regNumber, 'رقم القبول': s.recordNumber })));
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "الطلاب");
@@ -446,9 +554,8 @@
                     const workbook = XLSX.read(data, {type: 'array'});
                     const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
                     const jsonData = XLSX.utils.sheet_to_json(firstSheet);
-                    
-                    if(jsonData.length === 0) { alert('الملف فاضي أو غير صحيح'); return; }
-                    if(!confirm(`تم العثور على ${jsonData.length} سجل. هل تريد إضافتهم الآن؟`)) return;
+                    if(jsonData.length === 0) { alert('الملف فاضي'); return; }
+                    if(!confirm(`تم العثور على ${jsonData.length} سجل. هل تريد إضافتهم؟`)) return;
 
                     const batch = writeBatch(db);
                     let addedCount = 0;
@@ -467,20 +574,16 @@
                         await batch.commit();
                         alert(`تم إضافة ${addedCount} سجل بنجاح!`);
                         fetchAllData();
-                    } else {
-                        alert('لم يتم العثور على أعمدة صحيحة. تأكد من وجود أعمدة: الاسم الثلاثي، رقم القيد، رقم القبول');
-                    }
-                } catch(err) {
-                    alert('حدث خطأ أثناء قراءة الملف. تأكد من أنه ملف إكسيل صحيح.');
-                    console.error(err);
-                }
+                        logAction('استيراد إكسيل', `${addedCount} سجل`);
+                    } else { alert('لم يتم العثور على أعمدة صحيحة.'); }
+                } catch(err) { alert('حدث خطأ أثناء قراءة الملف.'); }
             };
             reader.readAsArrayBuffer(file);
             e.target.value = '';
         });
 
         document.getElementById('menu-json-export').onclick = () => {
-            if(allStudents.length === 0) { alert('لا توجد بيانات للتصدير'); return; }
+            if(allStudents.length === 0) { alert('لا توجد بيانات'); return; }
             const dataToSave = allStudents.map(s => ({ name: s.name, regNumber: s.regNumber, recordNumber: s.recordNumber }));
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dataToSave, null, 2));
             const downloadAnchorNode = document.createElement('a');
@@ -498,11 +601,8 @@
             reader.onload = async (event) => {
                 try {
                     const jsonData = JSON.parse(event.target.result);
-                    if(!Array.isArray(jsonData) || jsonData.length === 0) {
-                        alert('ملف JSON غير صحيح أو لا يحتوي على بيانات.'); return;
-                    }
-
-                    if(!confirm(`تحذير: سيتم حذف جميع البيانات الحالية واستبدالها بـ ${jsonData.length} سجل من الملف الاحتياطي. هل أنت متأكد؟`)) return;
+                    if(!Array.isArray(jsonData) || jsonData.length === 0) { alert('ملف غير صحيح'); return; }
+                    if(!confirm(`تحذير: سيتم حذف جميع البيانات الحالية واستبدالها بـ ${jsonData.length} سجل. متأكد؟`)) return;
 
                     const existingSnapshot = await getDocs(collection(db, "students"));
                     const deleteBatch = writeBatch(db);
@@ -514,12 +614,7 @@
                     jsonData.forEach(row => {
                         if(row.name && row.regNumber && row.recordNumber) {
                             const newDocRef = doc(collection(db, "students"));
-                            addBatch.set(newDocRef, { 
-                                name: String(row.name), 
-                                regNumber: String(row.regNumber), 
-                                recordNumber: String(row.recordNumber), 
-                                createdAt: new Date() 
-                            });
+                            addBatch.set(newDocRef, { name: String(row.name), regNumber: String(row.regNumber), recordNumber: String(row.recordNumber), createdAt: new Date() });
                             addedCount++;
                         }
                     });
@@ -528,13 +623,9 @@
                         await addBatch.commit();
                         alert(`تمت استعادة ${addedCount} سجل بنجاح!`);
                         fetchAllData();
-                    } else {
-                        alert('لم يتم العثور على بيانات صحيحة في الملف.');
-                    }
-                } catch(err) {
-                    alert('حدث خطأ أثناء قراءة الملف. تأكد من أنه ملف JSON صحيح.');
-                    console.error(err);
-                }
+                        logAction('استعادة نسخة', `${addedCount} سجل`);
+                    } else { alert('لم يتم العثور على بيانات صحيحة.'); }
+                } catch(err) { alert('حدث خطأ في قراءة الملف.'); }
             };
             reader.readAsText(file);
             e.target.value = '';
