@@ -1,0 +1,10 @@
+{
+  "appId": "com.school.archive",
+  "appName": "أرشيف السجلات",
+  "webDir": "www",
+  "server": {
+    "url": "https://h98m10cr7-beep.github.io/School-Archive-/",
+    "androidScheme": "https",
+    "cleartext": false
+  }
+}
