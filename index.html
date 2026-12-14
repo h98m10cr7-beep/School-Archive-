@@ -28,65 +28,40 @@
         body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); color: var(--text-main); padding: 15px; display: flex; justify-content: center; min-height: 100vh; }
         .container { width: 100%; max-width: 850px; display: flex; flex-direction: column; gap: 15px; }
 
-        /* الهيدر والتوزيع */
+        /* الهيدر */
         .app-header { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            background: var(--card-bg); 
-            padding: 12px 15px; 
-            border-radius: 12px; 
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05); 
-            position: relative; 
+            display: flex; justify-content: space-between; align-items: center; 
+            background: var(--card-bg); padding: 12px 15px; border-radius: 12px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: relative; gap: 8px;
         }
-        .app-header h1 { font-size: 18px; font-weight: 700; }
+        .app-header h1 { font-size: 17px; font-weight: 700; white-space: nowrap; }
         
-        .header-actions { display: flex; align-items: center; gap: 10px; }
+        .header-actions { display: flex; align-items: center; gap: 8px; }
         
         .badge { 
-            background-color: rgba(59, 130, 246, 0.1); 
-            color: var(--secondary); 
-            padding: 5px 12px; 
-            border-radius: 20px; 
-            font-size: 13px; 
-            font-weight: bold; 
-            white-space: nowrap;
+            background-color: rgba(59, 130, 246, 0.1); color: var(--secondary); 
+            padding: 5px 12px; border-radius: 20px; font-size: 13px; 
+            font-weight: bold; white-space: nowrap;
         }
 
-        /* القائمة المنسدلة (مودرن) */
+        /* القائمة المنسدلة */
         .dropdown { position: relative; }
-        .icon-btn { background: var(--bg-color); border: 1px solid var(--border); color: var(--text-main); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; transition: background 0.2s; }
-        .icon-btn:hover { background: var(--border); }
-
+        .icon-btn { background: var(--bg-color); border: 1px solid var(--border); color: var(--text-main); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; }
         .dropdown-content { 
-            display: none; 
-            position: absolute; 
-            top: 48px; 
-            left: 0; 
-            right: auto;
-            width: 170px; 
-            background-color: var(--card-bg); 
-            box-shadow: 0 5px 20px rgba(0,0,0,0.15); 
-            border-radius: 10px; 
-            z-index: 1000; 
-            border: 1px solid var(--border); 
-            padding: 5px;
-            animation: fadeIn 0.2s ease-out;
+            display: none; position: absolute; top: 46px; left: 0; right: auto;
+            width: 190px; background-color: var(--card-bg); 
+            box-shadow: 0 5px 20px rgba(0,0,0,0.18); border-radius: 10px; 
+            z-index: 1000; border: 1px solid var(--border); padding: 5px;
         }
-        
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
         .dropdown-content.show { display: block; }
-        
         .dropdown-content button, .dropdown-content label { 
             display: flex; align-items: center; width: 100%; padding: 10px 12px; 
             text-align: right; background: none; border: none; color: var(--text-main); 
             font-family: 'Tajawal', sans-serif; font-size: 14px; font-weight: 500;
-            cursor: pointer; border-radius: 6px; transition: background 0.2s; margin-bottom: 2px; gap: 8px;
+            cursor: pointer; border-radius: 6px; margin-bottom: 2px; gap: 8px;
         }
         .dropdown-content button:hover, .dropdown-content label:hover { background-color: var(--bg-color); }
-        .dropdown-content button:last-child { margin-bottom: 0; }
 
-        /* الكاردات */
         .card { background: var(--card-bg); padding: 15px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         .card-title { font-size: 16px; margin-bottom: 15px; font-weight: 700; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
 
@@ -98,23 +73,31 @@
         .row-inputs { display: flex; gap: 10px; }
         .row-inputs .input-group { flex: 1; }
 
-        button { padding: 12px 20px; background-color: var(--primary); color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; transition: all 0.2s; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; }
-        button:hover { background-color: var(--primary-hover); }
+        button { padding: 12px 20px; background-color: var(--primary); color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; }
         .btn-secondary { background-color: var(--secondary); }
         .btn-danger { background-color: var(--danger); }
         .btn-sm { width: auto; padding: 8px 20px; font-size: 14px; border-radius: 6px; }
 
-        /* الجدول المتجاوب */
-        .table-container { width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); -webkit-overflow-scrolling: touch; }
-        table { width: 100%; border-collapse: collapse; text-align: right; table-layout: fixed; }
-        th, td { padding: 12px 8px; border-bottom: 1px solid var(--border); font-size: 14px; word-wrap: break-word; }
+        /* 🔥 إصلاح الجدول: سطر واحد لكل خلية + سحب أفقي للموبايل */
+        .table-container { 
+            width: 100%; overflow-x: auto; border-radius: 8px; 
+            border: 1px solid var(--border); -webkit-overflow-scrolling: touch; 
+        }
+        table { 
+            width: max-content; min-width: 100%; border-collapse: collapse; 
+            text-align: right; table-layout: auto; 
+        }
+        th, td { 
+            padding: 12px 14px; border-bottom: 1px solid var(--border); 
+            font-size: 14px; white-space: nowrap; text-align: right;
+            vertical-align: middle;
+        }
         th { background-color: var(--table-head); font-weight: 700; font-size: 13px; color: var(--text-muted); }
         tbody tr:nth-child(even) { background-color: var(--table-stripe); }
         
-        /* توزيع مساحات الأعمدة لتناسب الموبايل */
-        th:nth-child(1), td:nth-child(1) { width: 40%; }
-        th:nth-child(2), td:nth-child(2) { width: 30%; }
-        th:nth-child(3), td:nth-child(3) { width: 30%; }
+        th:nth-child(1), td:nth-child(1) { min-width: 210px; }
+        th:nth-child(2), td:nth-child(2) { min-width: 110px; }
+        th:nth-child(3), td:nth-child(3) { min-width: 120px; }
         th:nth-child(4), td:nth-child(4) { width: 90px; text-align: center; }
 
         .action-btns { display: flex; gap: 4px; justify-content: center; }
@@ -131,9 +114,8 @@
         .msg { padding: 10px; border-radius: 8px; text-align: center; margin-top: 15px; font-weight: bold; font-size: 13px; }
         .error-msg { color: var(--danger); background: rgba(239, 68, 68, 0.1); }
         .success-msg { color: var(--primary); background: rgba(16, 185, 129, 0.1); }
-        .empty-state { text-align: center; padding: 25px !important; color: var(--text-muted); }
+        .empty-state { text-align: center; padding: 25px !important; color: var(--text-muted); white-space: normal !important; }
         
-        /* سجل التلاعب */
         .log-list { max-height: 400px; overflow-y: auto; text-align: right; padding-left: 5px; }
         .log-item { padding: 10px; border-bottom: 1px solid var(--border); font-size: 13px; }
         .log-item.add { border-right: 4px solid var(--primary); }
@@ -156,8 +138,8 @@
                         <button id="menu-theme">🌙 ليلي</button>
                         <button id="menu-export">📤 تصدير Excel</button>
                         <label for="excel-upload">📥 استيراد Excel<input type="file" id="excel-upload" accept=".xlsx, .xls" style="display:none;"></label>
-                        <button id="menu-json-export">💾 حفظ نسخة</button>
-                        <label for="json-upload">📂 استعادة نسخة<input type="file" id="json-upload" accept=".json" style="display:none;"></label>
+                        <button id="menu-json-export">💾 حفظ نسخة JSON</button>
+                        <label for="json-upload">📂 استعادة JSON<input type="file" id="json-upload" accept=".json" style="display:none;"></label>
                         <button id="menu-audit-log">🕵️ السجل</button>
                         <button id="menu-logout" class="hidden" style="color: var(--danger);">🚪 خروج</button>
                     </div>
@@ -203,7 +185,6 @@
         </div>
     </div>
 
-    <!-- نافذة تسجيل الدخول -->
     <div id="login-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <h3>تسجيل دخول المدير</h3>
@@ -217,7 +198,6 @@
         </div>
     </div>
 
-    <!-- نافذة التعديل -->
     <div id="edit-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <h3>تعديل بيانات الطالب</h3>
@@ -234,7 +214,6 @@
         </div>
     </div>
 
-    <!-- نافذة التأكيد المخصصة -->
     <div id="confirm-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <h3 id="confirm-title">تأكيد</h3>
@@ -246,7 +225,6 @@
         </div>
     </div>
 
-    <!-- نافذة سجل التلاعب -->
     <div id="audit-modal" class="modal-overlay hidden">
         <div class="modal-content" style="max-width: 600px;">
             <h3>🕵️ سجل التلاعب بالبيانات</h3>
@@ -292,6 +270,46 @@
         let isAdminUser = false;
         let searchTimeout;
         let confirmCallback = null;
+
+        // دالة حفظ/مشاركة الملفات (تشتغل داخل التطبيق APK وفي المتصفح)
+        async function saveOrShareFile(filename, base64Data, mimeType) {
+            const Cap = window.Capacitor;
+            if (Cap && Cap.Plugins && Cap.Plugins.Filesystem && Cap.Plugins.Share) {
+                try {
+                    const writeResult = await Cap.Plugins.Filesystem.writeFile({
+                        path: filename,
+                        data: base64Data,
+                        directory: 'CACHE',
+                        encoding: 'base64'
+                    });
+                    await Cap.Plugins.Share.share({
+                        title: filename,
+                        url: writeResult.uri,
+                        dialogTitle: 'حفظ أو مشاركة الملف'
+                    });
+                    return;
+                } catch (err) {
+                    console.error("Capacitor save error", err);
+                }
+            }
+
+            // المتصفح العادي
+            const byteCharacters = atob(base64Data);
+            const byteNumbers = new Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+            }
+            const byteArray = new Uint8Array(byteNumbers);
+            const blob = new Blob([byteArray], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 3000);
+        }
 
         async function logAction(actionType, targetName) {
             if(!auth.currentUser) return;
@@ -535,13 +553,14 @@
         };
         document.getElementById('close-audit-btn').onclick = () => auditModal.classList.add('hidden');
 
-        // التصدير والاستيراد
-        document.getElementById('menu-export').onclick = () => {
+        // ============ تصدير Excel (يشتغل بالتطبيق والمتصفح) ============
+        document.getElementById('menu-export').onclick = async () => {
             if(allStudents.length === 0) { alert('لا توجد بيانات'); return; }
             const ws = XLSX.utils.json_to_sheet(allStudents.map(s => ({ 'الاسم الثلاثي': s.name, 'رقم القيد': s.regNumber, 'رقم القبول': s.recordNumber })));
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "الطلاب");
-            XLSX.writeFile(wb, "سجلات_الطلاب.xlsx");
+            const base64 = XLSX.write(wb, { bookType: 'xlsx', type: 'base64' });
+            await saveOrShareFile("سجلات_الطلاب.xlsx", base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         };
 
         document.getElementById('excel-upload').addEventListener('change', async (e) => {
@@ -582,16 +601,14 @@
             e.target.value = '';
         });
 
-        document.getElementById('menu-json-export').onclick = () => {
+        // ============ حفظ نسخة JSON (يشتغل بالتطبيق والمتصفح) ============
+        document.getElementById('menu-json-export').onclick = async () => {
             if(allStudents.length === 0) { alert('لا توجد بيانات'); return; }
             const dataToSave = allStudents.map(s => ({ name: s.name, regNumber: s.regNumber, recordNumber: s.recordNumber }));
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dataToSave, null, 2));
-            const downloadAnchorNode = document.createElement('a');
-            downloadAnchorNode.setAttribute("href", dataStr);
-            downloadAnchorNode.setAttribute("download", "backup_school_archive_" + new Date().toISOString().slice(0,10) + ".json");
-            document.body.appendChild(downloadAnchorNode);
-            downloadAnchorNode.click();
-            downloadAnchorNode.remove();
+            const jsonStr = JSON.stringify(dataToSave, null, 2);
+            const base64 = btoa(unescape(encodeURIComponent(jsonStr)));
+            const filename = "backup_school_archive_" + new Date().toISOString().slice(0,10) + ".json";
+            await saveOrShareFile(filename, base64, "application/json");
         };
 
         document.getElementById('json-upload').addEventListener('change', async (e) => {
