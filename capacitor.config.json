@@ -3,8 +3,24 @@
   "appName": "أرشيف السجلات",
   "webDir": "www",
   "server": {
-    "url": "https://h98m10cr7-beep.github.io/School-Archive-/",
     "androidScheme": "https",
-    "cleartext": false
+    "allowNavigation": [
+      "h98m10cr7-beep.github.io",
+      "*.googleapis.com",
+      "*.firebaseio.com",
+      "*.google.com",
+      "*.gstatic.com",
+      "*.googleusercontent.com",
+      "*.postimg.cc"
+    ]
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 150,
+      "launchAutoHide": true,
+      "backgroundColor": "#f3f4f6",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    }
   }
 }
