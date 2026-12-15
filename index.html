@@ -6,122 +6,69 @@
     <title>أرشيف السجلات</title>
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#10b981">
-    
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap');
-        
-        :root {
-            --bg-color: #f3f4f6; --card-bg: #ffffff; --text-main: #111827; 
-            --text-muted: #6b7280; --primary: #10b981; --primary-hover: #059669; 
-            --secondary: #3b82f6; --danger: #ef4444; --border: #e5e7eb; 
-            --table-head: #f9fafb; --table-stripe: #f9fafb;
-        }
-
-        body.dark-mode {
-            --bg-color: #111827; --card-bg: #1f2937; --text-main: #f3f4f6; 
-            --text-muted: #9ca3af; --border: #374151; --table-head: #374151; --table-stripe: #1f2937;
-        }
-
+        :root { --bg-color: #f3f4f6; --card-bg: #ffffff; --text-main: #111827; --text-muted: #6b7280; --primary: #10b981; --primary-hover: #059669; --secondary: #3b82f6; --danger: #ef4444; --border: #e5e7eb; --table-head: #f9fafb; --table-stripe: #f9fafb; }
+        body.dark-mode { --bg-color: #111827; --card-bg: #1f2937; --text-main: #f3f4f6; --text-muted: #9ca3af; --border: #374151; --table-head: #374151; --table-stripe: #1f2937; }
         * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.3s, color 0.3s; }
         body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); color: var(--text-main); padding: 15px; display: flex; justify-content: center; min-height: 100vh; }
         .container { width: 100%; max-width: 850px; display: flex; flex-direction: column; gap: 15px; }
-
-        /* الهيدر */
-        .app-header { 
-            display: flex; justify-content: space-between; align-items: center; 
-            background: var(--card-bg); padding: 12px 15px; border-radius: 12px; 
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: relative; gap: 8px;
-        }
+        .app-header { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 12px 15px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: relative; gap: 8px; }
         .app-header h1 { font-size: 17px; font-weight: 700; white-space: nowrap; }
-        
         .header-actions { display: flex; align-items: center; gap: 8px; }
-        
-        .badge { 
-            background-color: rgba(59, 130, 246, 0.1); color: var(--secondary); 
-            padding: 5px 12px; border-radius: 20px; font-size: 13px; 
-            font-weight: bold; white-space: nowrap;
-        }
-
-        /* القائمة المنسدلة */
+        .badge { background-color: rgba(59, 130, 246, 0.1); color: var(--secondary); padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; white-space: nowrap; }
         .dropdown { position: relative; }
         .icon-btn { background: var(--bg-color); border: 1px solid var(--border); color: var(--text-main); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; }
-        .dropdown-content { 
-            display: none; position: absolute; top: 46px; left: 0; right: auto;
-            width: 190px; background-color: var(--card-bg); 
-            box-shadow: 0 5px 20px rgba(0,0,0,0.18); border-radius: 10px; 
-            z-index: 1000; border: 1px solid var(--border); padding: 5px;
-        }
+        .dropdown-content { display: none; position: absolute; top: 46px; left: 0; right: auto; width: 190px; background-color: var(--card-bg); box-shadow: 0 5px 20px rgba(0,0,0,0.18); border-radius: 10px; z-index: 1000; border: 1px solid var(--border); padding: 5px; }
         .dropdown-content.show { display: block; }
-        .dropdown-content button, .dropdown-content label { 
-            display: flex; align-items: center; width: 100%; padding: 10px 12px; 
-            text-align: right; background: none; border: none; color: var(--text-main); 
-            font-family: 'Tajawal', sans-serif; font-size: 14px; font-weight: 500;
-            cursor: pointer; border-radius: 6px; margin-bottom: 2px; gap: 8px;
-        }
+        .dropdown-content button, .dropdown-content label { display: flex; align-items: center; width: 100%; padding: 10px 12px; text-align: right; background: none; border: none; color: var(--text-main); font-family: 'Tajawal', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; border-radius: 6px; margin-bottom: 2px; gap: 8px; }
         .dropdown-content button:hover, .dropdown-content label:hover { background-color: var(--bg-color); }
-
         .card { background: var(--card-bg); padding: 15px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         .card-title { font-size: 16px; margin-bottom: 15px; font-weight: 700; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
-
         input, button { font-family: 'Tajawal', sans-serif; }
         .input-group { margin-bottom: 12px; }
         input[type="text"], input[type="email"], input[type="password"] { width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 15px; background: var(--bg-color); color: var(--text-main); }
         input:focus { outline: none; border-color: var(--primary); background: var(--card-bg); }
-        
         .row-inputs { display: flex; gap: 10px; }
         .row-inputs .input-group { flex: 1; }
-
         button { padding: 12px 20px; background-color: var(--primary); color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; }
         .btn-secondary { background-color: var(--secondary); }
         .btn-danger { background-color: var(--danger); }
         .btn-sm { width: auto; padding: 8px 20px; font-size: 14px; border-radius: 6px; }
-
-        /* الجدول: سطر واحد لكل خلية + سحب أفقي للموبايل */
-        .table-container { 
-            width: 100%; overflow-x: auto; border-radius: 8px; 
-            border: 1px solid var(--border); -webkit-overflow-scrolling: touch; 
-        }
-        table { 
-            width: max-content; min-width: 100%; border-collapse: collapse; 
-            text-align: right; table-layout: auto; 
-        }
-        th, td { 
-            padding: 12px 14px; border-bottom: 1px solid var(--border); 
-            font-size: 14px; white-space: nowrap; text-align: right;
-            vertical-align: middle;
-        }
+        .table-container { width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); -webkit-overflow-scrolling: touch; }
+        table { width: max-content; min-width: 100%; border-collapse: collapse; text-align: right; table-layout: auto; }
+        th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 14px; white-space: nowrap; text-align: right; vertical-align: middle; }
         th { background-color: var(--table-head); font-weight: 700; font-size: 13px; color: var(--text-muted); }
         tbody tr:nth-child(even) { background-color: var(--table-stripe); }
-        
         th:nth-child(1), td:nth-child(1) { min-width: 210px; }
         th:nth-child(2), td:nth-child(2) { min-width: 110px; }
         th:nth-child(3), td:nth-child(3) { min-width: 120px; }
         th:nth-child(4), td:nth-child(4) { width: 90px; text-align: center; }
-
         .action-btns { display: flex; gap: 4px; justify-content: center; }
         .action-btn { width: 32px; height: 32px; padding: 0; border-radius: 6px; font-size: 14px; }
-
         #login-prompt { display: flex; justify-content: center; margin-top: 15px; }
-
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(4px); padding: 15px; }
         .modal-content { background: var(--card-bg); padding: 20px; border-radius: 16px; width: 100%; max-width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
         .modal-content h3 { text-align: center; margin-bottom: 15px; font-size: 18px; }
         .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
-
         .hidden { display: none !important; }
         .msg { padding: 10px; border-radius: 8px; text-align: center; margin-top: 15px; font-weight: bold; font-size: 13px; }
         .error-msg { color: var(--danger); background: rgba(239, 68, 68, 0.1); }
         .success-msg { color: var(--primary); background: rgba(16, 185, 129, 0.1); }
         .empty-state { text-align: center; padding: 25px !important; color: var(--text-muted); white-space: normal !important; }
-        
         .log-list { max-height: 400px; overflow-y: auto; text-align: right; padding-left: 5px; }
         .log-item { padding: 10px; border-bottom: 1px solid var(--border); font-size: 13px; }
         .log-item.add { border-right: 4px solid var(--primary); }
         .log-item.delete { border-right: 4px solid var(--danger); }
         .log-item.edit { border-right: 4px solid var(--secondary); }
-        .log-time { font-size: 11px; color: var(--text-muted); display: block; margin-top: 5px;}
+        .log-time { font-size: 11px; color: var(--text-muted); display: block; margin-top: 5px; }
+        /* 🔴 طبقة الأوفلاين أثناء الاستخدام */
+        .offline-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--bg-color); display: flex; justify-content: center; align-items: center; z-index: 2000; padding: 20px; }
+        .offline-box { text-align: center; max-width: 320px; }
+        .offline-icon { font-size: 56px; margin-bottom: 15px; }
+        .offline-box h3 { font-size: 20px; margin-bottom: 8px; color: var(--text-main); }
+        .offline-box p { color: var(--text-muted); font-size: 15px; margin-bottom: 20px; line-height: 1.5; }
     </style>
 </head>
 <body>
@@ -131,7 +78,6 @@
             <h1>أرشيف السجلات</h1>
             <div class="header-actions">
                 <span id="total-count" class="badge">0 سجل</span>
-                
                 <div class="dropdown">
                     <button id="menu-btn" class="icon-btn">⚙️</button>
                     <div id="dropdown-menu" class="dropdown-content">
@@ -173,9 +119,7 @@
 
         <div id="admin-view" class="hidden card">
             <h2 class="card-title">إضافة سجل جديد (مدير)</h2>
-            <div class="input-group">
-                <input type="text" id="add-name" placeholder="الاسم الثلاثي">
-            </div>
+            <div class="input-group"><input type="text" id="add-name" placeholder="الاسم الثلاثي"></div>
             <div class="row-inputs">
                 <div class="input-group"><input type="text" id="add-reg" placeholder="رقم القيد"></div>
                 <div class="input-group"><input type="text" id="add-record" placeholder="رقم القبول"></div>
@@ -185,7 +129,6 @@
         </div>
     </div>
 
-    <!-- نافذة تسجيل الدخول -->
     <div id="login-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <h3>تسجيل دخول المدير</h3>
@@ -199,7 +142,6 @@
         </div>
     </div>
 
-    <!-- نافذة التعديل -->
     <div id="edit-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <h3>تعديل بيانات الطالب</h3>
@@ -216,7 +158,6 @@
         </div>
     </div>
 
-    <!-- نافذة التأكيد -->
     <div id="confirm-modal" class="modal-overlay hidden">
         <div class="modal-content">
             <h3 id="confirm-title">تأكيد</h3>
@@ -228,16 +169,21 @@
         </div>
     </div>
 
-    <!-- نافذة سجل التلاعب -->
     <div id="audit-modal" class="modal-overlay hidden">
         <div class="modal-content" style="max-width: 600px;">
             <h3>🕵️ سجل التلاعب بالبيانات</h3>
-            <div id="audit-list" class="log-list">
-                <p style="text-align:center;">جاري تحميل السجل...</p>
-            </div>
-            <div class="modal-buttons">
-                <button id="close-audit-btn" class="btn-secondary">إغلاق</button>
-            </div>
+            <div id="audit-list" class="log-list"><p style="text-align:center;">جاري تحميل السجل...</p></div>
+            <div class="modal-buttons"><button id="close-audit-btn" class="btn-secondary">إغلاق</button></div>
+        </div>
+    </div>
+
+    <!-- 🔴 طبقة الأوفلاين -->
+    <div id="offline-overlay" class="offline-overlay hidden">
+        <div class="offline-box">
+            <div class="offline-icon">📶</div>
+            <h3>لا يوجد إنترنت</h3>
+            <p>تحقق من اتصالك ثم أعد المحاولة</p>
+            <button id="offline-retry" style="width:auto; padding:10px 24px;">إعادة المحاولة</button>
         </div>
     </div>
 
@@ -269,52 +215,56 @@
         const resultsBody = document.getElementById('results-body');
         const searchInput = document.getElementById('search-input');
         const actionsTh = document.getElementById('actions-th');
-        
         let allStudents = []; 
         let isAdminUser = false;
         let searchTimeout;
         let confirmCallback = null;
 
-        // ============ دالة الحفظ/المشاركة (Web Share API - مدمجة بأندرويد) ============
+        // 🔴 مراقبة حالة الإنترنت
+        function updateOnlineStatus() {
+            const overlay = document.getElementById('offline-overlay');
+            if (navigator.onLine) {
+                overlay.classList.add('hidden');
+            } else {
+                overlay.classList.remove('hidden');
+            }
+        }
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        document.getElementById('offline-retry').onclick = () => {
+            if (navigator.onLine) {
+                updateOnlineStatus();
+                fetchAllData();
+            } else {
+                alert('لا يوجد اتصال بعد. تحقق من الإنترنت.');
+            }
+        };
+        updateOnlineStatus();
+
         async function saveOrShareFile(filename, base64Data, mimeType) {
             try {
-                // تحويل base64 إلى Blob
                 const byteCharacters = atob(base64Data);
                 const byteNumbers = new Array(byteCharacters.length);
-                for (let i = 0; i < byteCharacters.length; i++) {
-                    byteNumbers[i] = byteCharacters.charCodeAt(i);
-                }
+                for (let i = 0; i < byteCharacters.length; i++) byteNumbers[i] = byteCharacters.charCodeAt(i);
                 const byteArray = new Uint8Array(byteNumbers);
                 const blob = new Blob([byteArray], { type: mimeType });
                 const file = new File([blob], filename, { type: mimeType });
-
-                // المحاولة 1: Web Share API مع ملف (يدعمه أندرويد 10+ وداخل التطبيق)
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    await navigator.share({
-                        files: [file],
-                        title: filename
-                    });
+                    await navigator.share({ files: [file], title: filename });
                     return;
                 }
-
-                // المحاولة 2: التنزيل العادي (يعمل في المتصفح على الكمبيوتر/الهاتف)
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
-                a.href = url;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
+                a.href = url; a.download = filename;
+                document.body.appendChild(a); a.click(); a.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 5000);
-
             } catch (err) {
                 console.error("Export error:", err);
-                if (err && err.name === 'AbortError') return; // المستخدم أغلق قائمة المشاركة
-                alert("تعذر التصدير من هنا. افتح الموقع من متصفح كروم وجرب التصدير.");
+                if (err && err.name === 'AbortError') return;
+                alert("تعذر التصدير. جرب من متصفح كروم.");
             }
         }
 
-        // تسجيل التلاعب
         async function logAction(actionType, targetName) {
             if(!auth.currentUser) return;
             try {
@@ -325,13 +275,11 @@
             } catch(e) { console.log("Error logging", e); }
         }
 
-        // القائمة المنسدلة
         const menuBtn = document.getElementById('menu-btn');
         const dropdownMenu = document.getElementById('dropdown-menu');
         menuBtn.onclick = (e) => { e.stopPropagation(); dropdownMenu.classList.toggle('show'); };
         window.onclick = () => dropdownMenu.classList.remove('show');
 
-        // الوضع الليلي
         const themeToggle = document.getElementById('menu-theme');
         if(localStorage.getItem('theme') === 'dark') {
             document.body.classList.add('dark-mode'); themeToggle.textContent = '☀️ نهاري';
@@ -345,13 +293,11 @@
             }
         };
 
-        // تطبيع النصوص العربية
         function normalizeArabic(text) {
             if (!text) return "";
             return text.toString().replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[\u064B-\u065F\u0670]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\s+/g, ' ').trim().toLowerCase();
         }
 
-        // حالة تسجيل الدخول
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 isAdminUser = true;
@@ -370,7 +316,6 @@
             }
         });
 
-        // جلب البيانات
         async function fetchAllData() {
             try {
                 const querySnapshot = await getDocs(collection(db, "students"));
@@ -382,16 +327,13 @@
 
         function updateCount(count) { totalCountEl.textContent = count + ' سجل'; }
 
-        // البحث
         searchInput.addEventListener('input', (e) => {
             clearTimeout(searchTimeout);
             const term = e.target.value.trim();
-            
             if (term === '') {
                 resultsBody.innerHTML = '<tr><td colspan="4" class="empty-state">اكتب في خانة البحث لعرض النتائج...</td></tr>';
                 updateCount(allStudents.length); return;
             }
-
             searchTimeout = setTimeout(() => {
                 const normTerm = normalizeArabic(term);
                 const filtered = allStudents.filter(student => 
@@ -404,7 +346,6 @@
             }, 300);
         });
 
-        // عرض الجدول
         function renderTable(data) {
             resultsBody.innerHTML = '';
             if (data.length === 0) {
@@ -428,7 +369,6 @@
             }
         }
 
-        // تسجيل الدخول والخروج
         document.getElementById('show-login-btn').onclick = () => loginModal.classList.remove('hidden');
         document.getElementById('cancel-login-btn').onclick = () => loginModal.classList.add('hidden');
         document.getElementById('cancel-edit-btn').onclick = () => editModal.classList.add('hidden');
@@ -445,7 +385,6 @@
             });
         };
 
-        // نافذة التأكيد
         function showConfirm(title, text, callback, isDanger = false) {
             document.getElementById('confirm-title').textContent = title;
             document.getElementById('confirm-title').style.color = isDanger ? 'var(--danger)' : 'var(--text-main)';
@@ -455,36 +394,29 @@
             confirmCallback = callback;
             confirmModal.classList.remove('hidden');
         }
-
         document.getElementById('confirm-no-btn').onclick = () => { confirmModal.classList.add('hidden'); confirmCallback = null; };
         document.getElementById('confirm-yes-btn').onclick = () => {
             if(confirmCallback) confirmCallback();
             confirmModal.classList.add('hidden'); confirmCallback = null;
         };
 
-        // الإضافة
         document.getElementById('add-btn').onclick = async () => {
             const name = document.getElementById('add-name').value.trim();
             const reg = document.getElementById('add-reg').value.trim();
             const record = document.getElementById('add-record').value.trim();
             const msg = document.getElementById('add-message');
-            
             if(!name || !reg || !record) {
                 msg.textContent = 'الرجاء تعبئة جميع الحقول'; msg.className = 'msg error-msg'; msg.classList.remove('hidden'); return;
             }
-            
             try {
                 const newDocRef = doc(collection(db, "students"));
                 const newStudent = { id: newDocRef.id, name, regNumber: reg, recordNumber: record };
-                
                 allStudents.push(newStudent);
                 updateCount(allStudents.length);
                 searchInput.dispatchEvent(new Event('input')); 
-                
                 msg.textContent = 'تم إضافة السجل بنجاح!'; msg.className = 'msg success-msg'; msg.classList.remove('hidden');
                 document.getElementById('add-name').value = ''; document.getElementById('add-reg').value = ''; document.getElementById('add-record').value = '';
                 setTimeout(() => msg.classList.add('hidden'), 3000);
-
                 await setDoc(newDocRef, { name, regNumber: reg, recordNumber: record, createdAt: new Date() });
                 logAction('إضافة', name);
             } catch (e) { 
@@ -493,7 +425,6 @@
             }
         };
 
-        // التعديل
         function openEditModal(data) {
             document.getElementById('edit-id').value = data.id;
             document.getElementById('edit-name').value = data.name;
@@ -508,10 +439,8 @@
             const reg = document.getElementById('edit-reg').value.trim();
             const record = document.getElementById('edit-record').value.trim();
             const oldName = allStudents.find(s => s.id === id)?.name;
-
             if(!name || !reg || !record) { alert('الرجاء تعبئة جميع الحقول'); return; }
             editModal.classList.add('hidden');
-            
             showConfirm('تأكيد التعديل', `هل أنت متأكد من حفظ التعديلات على بيانات الطالب (${oldName})؟`, async () => {
                 try {
                     const index = allStudents.findIndex(s => s.id === id);
@@ -525,31 +454,26 @@
             }, false);
         };
 
-        // الحذف
         function confirmDelete(id, name) {
             showConfirm('⚠️ تأكيد الحذف النهائي', `هل أنت متأكد من حذف الطالب (${name})؟ لا يمكن التراجع عن هذا الإجراء وسيتم مسحه نهائياً.`, async () => {
                 try {
                     allStudents = allStudents.filter(s => s.id !== id);
                     updateCount(allStudents.length);
                     searchInput.dispatchEvent(new Event('input'));
-
                     await deleteDoc(doc(db, "students", id));
                     logAction('حذف', name);
                 } catch (e) { alert('حدث خطأ أثناء الحذف'); fetchAllData(); }
             }, true);
         }
 
-        // سجل التلاعب
         document.getElementById('menu-audit-log').onclick = async () => {
             auditModal.classList.remove('hidden');
             const listEl = document.getElementById('audit-list');
             listEl.innerHTML = '<p style="text-align:center;">جاري تحميل السجل...</p>';
-            
             try {
                 const q = query(collection(db, "audit_logs"), orderBy("timestamp", "desc"), limit(100));
                 const querySnapshot = await getDocs(q);
                 if(querySnapshot.empty) { listEl.innerHTML = '<p style="text-align:center;">لا توجد عمليات مسجلة.</p>'; return; }
-
                 listEl.innerHTML = '';
                 querySnapshot.forEach((doc) => {
                     const data = doc.data();
@@ -558,19 +482,12 @@
                     if(data.action === 'إضافة') { actionText = '➕ إضافة'; cssClass = 'add'; }
                     else if(data.action === 'تعديل') { actionText = '✏️ تعديل'; cssClass = 'edit'; }
                     else if(data.action === 'حذف') { actionText = '🗑️ حذف'; cssClass = 'delete'; }
-
-                    listEl.innerHTML += `
-                        <div class="log-item ${cssClass}">
-                            <strong>${actionText}:</strong> ${data.targetName}
-                            <span class="log-time">بواسطة: ${data.adminEmail} | ${date}</span>
-                        </div>
-                    `;
+                    listEl.innerHTML += `<div class="log-item ${cssClass}"><strong>${actionText}:</strong> ${data.targetName}<span class="log-time">بواسطة: ${data.adminEmail} | ${date}</span></div>`;
                 });
             } catch (error) { listEl.innerHTML = '<p style="text-align:center; color: red;">حدث خطأ في جلب السجل.</p>'; }
         };
         document.getElementById('close-audit-btn').onclick = () => auditModal.classList.add('hidden');
 
-        // ============ تصدير Excel ============
         document.getElementById('menu-export').onclick = async () => {
             if(allStudents.length === 0) { alert('لا توجد بيانات'); return; }
             const ws = XLSX.utils.json_to_sheet(allStudents.map(s => ({ 'الاسم الثلاثي': s.name, 'رقم القيد': s.regNumber, 'رقم القبول': s.recordNumber })));
@@ -580,10 +497,8 @@
             await saveOrShareFile("سجلات_الطلاب.xlsx", base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         };
 
-        // ============ استيراد Excel ============
         document.getElementById('excel-upload').addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if(!file) return;
+            const file = e.target.files[0]; if(!file) return;
             const reader = new FileReader();
             reader.onload = async (event) => {
                 try {
@@ -593,9 +508,7 @@
                     const jsonData = XLSX.utils.sheet_to_json(firstSheet);
                     if(jsonData.length === 0) { alert('الملف فاضي'); return; }
                     if(!confirm(`تم العثور على ${jsonData.length} سجل. هل تريد إضافتهم؟`)) return;
-
-                    const batch = writeBatch(db);
-                    let addedCount = 0;
+                    const batch = writeBatch(db); let addedCount = 0;
                     jsonData.forEach(row => {
                         const name = row['الاسم الثلاثي'] || row['الاسم'] || row['Name'];
                         const reg = row['رقم القيد'] || row['قيد'] || row['Reg'];
@@ -606,12 +519,10 @@
                             addedCount++;
                         }
                     });
-
                     if(addedCount > 0) {
                         await batch.commit();
                         alert(`تم إضافة ${addedCount} سجل بنجاح!`);
-                        fetchAllData();
-                        logAction('استيراد إكسيل', `${addedCount} سجل`);
+                        fetchAllData(); logAction('استيراد إكسيل', `${addedCount} سجل`);
                     } else { alert('لم يتم العثور على أعمدة صحيحة.'); }
                 } catch(err) { alert('حدث خطأ أثناء قراءة الملف.'); }
             };
@@ -619,7 +530,6 @@
             e.target.value = '';
         });
 
-        // ============ حفظ نسخة JSON ============
         document.getElementById('menu-json-export').onclick = async () => {
             if(allStudents.length === 0) { alert('لا توجد بيانات'); return; }
             const dataToSave = allStudents.map(s => ({ name: s.name, regNumber: s.regNumber, recordNumber: s.recordNumber }));
@@ -629,24 +539,19 @@
             await saveOrShareFile(filename, base64, "application/json");
         };
 
-        // ============ استعادة نسخة JSON ============
         document.getElementById('json-upload').addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if(!file) return;
+            const file = e.target.files[0]; if(!file) return;
             const reader = new FileReader();
             reader.onload = async (event) => {
                 try {
                     const jsonData = JSON.parse(event.target.result);
                     if(!Array.isArray(jsonData) || jsonData.length === 0) { alert('ملف غير صحيح'); return; }
                     if(!confirm(`تحذير: سيتم حذف جميع البيانات الحالية واستبدالها بـ ${jsonData.length} سجل. متأكد؟`)) return;
-
                     const existingSnapshot = await getDocs(collection(db, "students"));
                     const deleteBatch = writeBatch(db);
                     existingSnapshot.forEach(d => { deleteBatch.delete(d.ref); });
                     await deleteBatch.commit();
-
-                    const addBatch = writeBatch(db);
-                    let addedCount = 0;
+                    const addBatch = writeBatch(db); let addedCount = 0;
                     jsonData.forEach(row => {
                         if(row.name && row.regNumber && row.recordNumber) {
                             const newDocRef = doc(collection(db, "students"));
@@ -654,12 +559,10 @@
                             addedCount++;
                         }
                     });
-
                     if(addedCount > 0) {
                         await addBatch.commit();
                         alert(`تمت استعادة ${addedCount} سجل بنجاح!`);
-                        fetchAllData();
-                        logAction('استعادة نسخة', `${addedCount} سجل`);
+                        fetchAllData(); logAction('استعادة نسخة', `${addedCount} سجل`);
                     } else { alert('لم يتم العثور على بيانات صحيحة.'); }
                 } catch(err) { alert('حدث خطأ في قراءة الملف.'); }
             };
